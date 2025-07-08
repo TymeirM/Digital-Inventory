@@ -1,0 +1,50 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.env
+.env.*           # ignore all .env environment files
+dist/
+build/
+.cache/
+
+# Next.js
+.next/
+out/
+
+# Logs
+logs/
+*.log
+debug.log
+
+# OS/System
+.DS_Store
+Thumbs.db
+
+# IDEs/Editors
+.vscode/
+.idea/
+*.swp
+
+# Misc
+coverage/
+*.local
+*.sqlite
+*.pid
+*.seed
+*.tgz
+
+
+
+# Optional: If you're using TypeScript
+*.tsbuildinfo
+
+# Optional: Ignore MySQL dump files
+*.sql
+
+# Optional: If using Prisma
+prisma/dev.db
+prisma/migrations/
+
