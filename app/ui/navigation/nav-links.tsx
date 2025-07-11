@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import Image from "next/image";
 
 
 //map of links to display in the top navigation
@@ -20,7 +21,21 @@ export default function NavLinks()
     const pathname = usePathname();
     return(
         //css for overall nav bar 
-        <div className="flex justify-center bg-gray-50">
+        
+        <div className="flex item-center bg-gray-50">
+            <Link
+            href={"/navigation/home"}
+            className="mr-4"
+            >
+    
+                    <Image
+                    src="/pha-icon.png"
+                    width = {50}
+                    height = {50}
+                    alt = "icon"
+                    />
+            </Link>
+            <div className="absolute left-1/2 transform -translate-x-1/2 flex space-x-4">
         {links.map((link) =>{
             return(
                 <Link
@@ -39,6 +54,7 @@ export default function NavLinks()
                 </Link>
             )
         })}
+        </div>
         </div>
     )
 }
