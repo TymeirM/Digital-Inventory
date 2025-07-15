@@ -1,5 +1,12 @@
+import SetupNav from "@/app/ui/setup/setup-nav";
+
+
 
 export default function Page()
 {
-    return(<p>setup Page</p>);
+    return(
+        <div>
+            <SetupNav />
+        </div>
+    );
 }
