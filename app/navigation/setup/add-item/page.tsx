@@ -1,4 +1,15 @@
-export default function Page()
+import Form from "@/app/ui/setup/add-item-form";
+import { fetchTypes } from '@/app/lib/data'; ///NEED to make
+
+
+export default async function Page()
 {
-    return(<p>item add Page</p>);
+    
+
+    const types = await fetchTypes();
+    return( <main>
+            <Form types={types} />
+        </main>)
+
+
 }
