@@ -1,60 +1,109 @@
-"use client"
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import Image from "next/image";
+import { useState, useRef, useEffect } from "react";
 
-
-//map of links to display in the top navigation
-
-const links = [
-    {name: "Home", href:"/navigation/home"},
-    {name: "Setup", href:"/navigation/setup"},
-    {name: "Report", href:"/navigation/report"},
-    {name: "User Profile", href:"/navigation/user-profile"},
-    {name: "Log", href:"/navigation/log"},
+const setupLinks = [
+  { name: "add item", href: "/navigation/setup/add-item" },
+  { name: "add brand", href: "/navigation/setup/add-brand" },
+  { name: "add bulk", href: "/navigation/setup/add-bulk" },
+  { name: "add location", href: "/navigation/setup/add-location" },
+  { name: "add type", href: "/navigation/setup/add-type" },
 ];
 
-export default function NavLinks()
-{
-    const pathname = usePathname();
-    return(
-        //css for overall nav bar 
-        
-        <div className="flex item-center bg-gray-50">
-            <Link
-            href={"/navigation/home"}
-            className="mr-4"
-            >
-    
-                    <Image
-                    src="/pha-icon.png"
-                    width = {50}
-                    height = {50}
-                    alt = "icon"
-                    />
-            </Link>
-            <div className="absolute left-1/2 transform -translate-x-1/2 flex space-x-4">
-        {links.map((link) =>{
-            return(
-                <Link
-                    key = {link.name}
-                    href = {link.href}
-                    //css for individual tabs in the nav bar
-                    className={clsx("flex h-[48px] grow items-center justify-center  bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
+const links = [
+  { name: "Home", href: "/navigation/home" },
+  { name: "Setup", href: "/navigation/setup" }, // Will render as a dropdown
+  { name: "Report", href: "/navigation/report" },
+  { name: "User Profile", href: "/navigation/user-profile" },
+  { name: "Log", href: "/navigation/log" },
+];
+
+export default function NavLinks() {
+  const pathname = usePathname();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const handleToggle = () => setShowDropdown((prev) => !prev);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="flex items-center bg-gray-50 p-2 relative">
+      {/* Logo */}
+      <Link href="/navigation/home" className="mr-4">
+        <Image src="/pha-icon.png" width={50} height={50} alt="icon" />
+      </Link>
+
+      {/* Nav Links */}
+      <div className="absolute left-1/2 transform -translate-x-1/2 flex space-x-4">
+        {links.map((link) =>
+          link.name === "Setup" ? (
+            <div key="Setup" className="relative" ref={dropdownRef}>
+              <button
+                onClick={handleToggle}
+                className={clsx(
+                  "flex h-[48px] grow items-center justify-center bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
+                  {
+                    "bg-sky-100 text-blue-600":
+                      pathname.startsWith("/navigation/setup") || showDropdown,
+                  }
+                )}
+              >
+                {link.name}
+              </button>
+
+              {showDropdown && (
+                <div className="absolute top-full left-0 mt-1 w-44 bg-white border rounded shadow z-50">
+                  {setupLinks.map((item) => (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={clsx(
+                        "block px-4 py-2 text-sm hover:bg-sky-100",
                         {
-                            //conditional css, highlights active page in nav bar
-                            "bg-sky-100 text-blue-600": pathname === link.href,
-                            //"bg-red-600 text-black": pathname === link.href,
-                        },
-                    )}
-                >
-                <p>{link.name}</p>
-                </Link>
-            )
-        })}
-        </div>
-        </div>
-    )
+                          "bg-sky-100 text-blue-600":
+                            pathname === item.href,
+                        }
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              key={link.name}
+              href={link.href}
+              className={clsx(
+                "flex h-[48px] grow items-center justify-center bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
+                {
+                  "bg-sky-100 text-blue-600": pathname === link.href,
+                }
+              )}
+            >
+              <p>{link.name}</p>
+            </Link>
+          )
+        )}
+      </div>
+    </div>
+  );
 }
+
