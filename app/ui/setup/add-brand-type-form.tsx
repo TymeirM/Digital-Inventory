@@ -33,7 +33,7 @@ export default function AddBrandTypeForm() {
             name="brand"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            placeholder="Enter brand"
+            placeholder="Enter Brand"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
             required
           />
@@ -50,7 +50,7 @@ export default function AddBrandTypeForm() {
             name="type"
             value={type}
             onChange={(e) => setType(e.target.value)}
-            placeholder="Enter type"
+            placeholder="Enter Type"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
             required
           />
