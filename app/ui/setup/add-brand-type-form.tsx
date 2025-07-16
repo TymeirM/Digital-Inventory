@@ -1,5 +1,5 @@
 'use client';
-
+import { addBrandType } from '@/app/lib/actions';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -20,7 +20,7 @@ export default function AddBrandTypeForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form action = {addBrandType}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
         {/* Brand Field */}
         <div>
@@ -30,7 +30,7 @@ export default function AddBrandTypeForm() {
           <input
             type="text"
             id="brand"
-            name="brand"
+            name="brandId"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
             placeholder="Enter Brand"
@@ -47,7 +47,7 @@ export default function AddBrandTypeForm() {
           <input
             type="text"
             id="type"
-            name="type"
+            name="typeId"
             value={type}
             onChange={(e) => setType(e.target.value)}
             placeholder="Enter Type"

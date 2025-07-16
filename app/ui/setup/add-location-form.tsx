@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-
+import {addLocation} from '@/app/lib/actions';
 export default function AddLocationForm() {
   const [address, setAddress] = useState('');
   const [building, setBuilding] = useState('');
@@ -27,7 +27,7 @@ export default function AddLocationForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+   <form action = {addLocation}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
 
         {/* Address Field */}
@@ -37,7 +37,7 @@ export default function AddLocationForm() {
           </label>
           <input
             type="text"
-            id="address"
+            id="addressID"
             name="address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
