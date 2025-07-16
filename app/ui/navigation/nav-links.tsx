@@ -8,10 +8,9 @@ import { useState, useRef, useEffect } from "react";
 
 const setupLinks = [
   { name: "add item", href: "/navigation/setup/add-item" },
-  { name: "add brand", href: "/navigation/setup/add-brand" },
+  { name: "add brand/type", href: "/navigation/setup/add-brand-type" },
   { name: "add bulk", href: "/navigation/setup/add-bulk" },
   { name: "add location", href: "/navigation/setup/add-location" },
-  { name: "add type", href: "/navigation/setup/add-type" },
 ];
 
 const links = [
