@@ -1,4 +1,5 @@
-export default function Page()
-{
-    return (<p>Add Bulk Page</p>);
+import AddBulkPage from '@/app/ui/setup/add-bulk';
+
+export default function Page() {
+  return <AddBulkPage />;
 }
