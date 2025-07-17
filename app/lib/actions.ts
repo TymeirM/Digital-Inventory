@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
+import sql from "mssql"
+import { getConnection } from "./db";
+
+const pool = await getConnection()
 
 export async function addItem(formData: FormData)
 {
@@ -27,9 +31,22 @@ export async function addBrandType(formData: FormData)
     }
     console.log(rawFormData);
 
+     // Insert new type
+  await pool
+    .request()
+    .input("name", sql.VarChar, rawFormData.typeId)
+    .query("INSERT INTO dbo.Type (name) VALUES (@name)");
+
+  // Insert new brand
+  await pool
+    .request()
+    .input("name", sql.VarChar, rawFormData.brandId)
+    .query("INSERT INTO dbo.brand (name) VALUES (@name)");
+
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
+
 export async function addLocation(formData: FormData)
 {
     const rawFormData = {
