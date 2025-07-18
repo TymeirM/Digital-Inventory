@@ -77,7 +77,7 @@ export async function addLocation(formData: FormData)
         .input("department", sql.VarChar, rawFormData.department)
         .input("room", sql.VarChar, rawFormData.room)
         .input("shelf", sql.VarChar, rawFormData.shelf)
-        .query("INSERT INTO dbo.location (address, building, department, room, shelf) VALUES (@addressID, @building, @department, @room, @shelf)");
+        .query("INSERT INTO dbo.location (address, building, department, room, shelf) VALUES (@address, @building, @department, @room, @shelf)");
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
