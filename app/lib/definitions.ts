@@ -16,6 +16,10 @@ export type UserField = {
 };
 
 export type LocationField = {
-  id: string;
-  name: string;
+  location_id: number;
+  address: string;
+  building: number;
+  room: string;
+  shelf: string;
+  department: string 
 };
