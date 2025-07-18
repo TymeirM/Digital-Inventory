@@ -62,7 +62,7 @@ export async function addBrandType(formData: FormData)
 export async function addLocation(formData: FormData)
 {
     const rawFormData = {
-        addressID: formData.get("addressID"),
+        addressID: formData.get("address"),
         building: formData.get("building"),
         department: formData.get("department"),
         room: formData.get("room"),
