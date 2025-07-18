@@ -82,3 +82,4 @@ export async function addLocation(formData: FormData)
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
+
