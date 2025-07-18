@@ -1,23 +1,18 @@
 'use client';
+
 import { addBrandType } from '@/app/lib/actions';
 import Link from 'next/link';
 import { useState } from 'react';
+import { TypeField } from '@/app/lib/definitions';
 
-export default function AddBrandTypeForm() {
-  const [brand, setBrand] = useState('');
-  const [type, setType] = useState('');
+interface FormProps {
+  types: TypeField[];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+}
+const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-    
-    console.log('Brand:', brand);
-    console.log('Type:', type);
-
-    
-    setBrand('');
-    setType('');
-  };
+export default function AddBrandTypeForm({ types}: FormProps) {
+  
 
   return (
     <form action = {addBrandType}>
@@ -31,8 +26,6 @@ export default function AddBrandTypeForm() {
             type="text"
             id="brand"
             name="brandId"
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
             placeholder="Enter Brand"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
             required
@@ -41,19 +34,24 @@ export default function AddBrandTypeForm() {
 
         {/* Type Field */}
         <div>
-          <label htmlFor="type" className="block text-sm font-medium mb-2">
-            Enter Type Name
-          </label>
-          <input
-            type="text"
-            id="type"
-            name="typeId"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            placeholder="Enter Type"
-            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
-            required
-          />
+          {types.map((type) => (
+  <label key={type.id} className="block">
+      <input
+        type="checkbox"
+        value={type.id}
+        checked={selectedTypes.includes(type.id)}
+        onChange={(e) => {
+          const id = type.id;
+          setSelectedTypes((prev) =>
+            e.target.checked
+              ? [...prev, id]
+              : prev.filter((t) => t !== id)
+          );
+        }}
+      />
+      {type.name}
+    </label>
+  ))}
         </div>
       </div>
 

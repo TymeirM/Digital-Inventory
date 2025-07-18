@@ -118,10 +118,10 @@ export default function Form({ types, brands, users, locations }: FormProps) {
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
           >
             <option value="" disabled>Select Location</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-              </option>
+              {locations.map((location) => (
+            <option key={location.location_id} value={location.location_id}>
+              {location.address}-{location.building}-{location.department}-{location.room}-{location.shelf}
+            </option>
             ))}
           </select>
         </div>
