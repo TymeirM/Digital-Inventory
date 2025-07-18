@@ -1,78 +1,52 @@
-
+import { getConnection } from "./db";
+import sql from "mssql"
 
 export async function fetchTypes() {
   try {
-    // Simulated fake data — mimics what the database would return
-    const types = [
-      { id: "1", name: 'Monitor' },
-      { id: "2", name: 'Laptop' },
-      { id: "3", name: 'CPU' },
-    ];
-
-    // Simulate async behavior
-    await new Promise((resolve) => setTimeout(resolve, 100)); // optional delay
-
-    return types;
+    const pool = await getConnection();
+    const result = await pool.request().query(`select * from Type`)
+    
+    return result.recordset;
+    
   } catch (err) {
-    console.error('Simulated Error:', err);
-    throw new Error('Failed to fetch types (mock)');
+    console.error('Error fetching types from DB', err);
+    throw new Error('Failed to fetch types from database');
   }
 }
 
 export async function fetchBrands() {
   try {
-    // Simulated fake data — mimics what the database would return
-    const brands = [
-      { id: "1", name: 'Apple' },
-      { id: "2", name: 'Dell' },
-      { id: "3", name: 'Lenovo' },
-    ];
+    const pool = await getConnection();
+    const result = await pool.request().query(`select * from brand`)
 
-    // Simulate async behavior
-    await new Promise((resolve) => setTimeout(resolve, 100)); // optional delay
-
-    return brands;
+    return result.recordset;
   } catch (err) {
-    console.error('Simulated Error:', err);
-    throw new Error('Failed to fetch brands (mock)');
+    console.error('Error fetching brands from DB', err);
+    throw new Error('Failed to fetch brands from database')
   }
 }
 
 export async function fetchUsers() {
-  try {
-    // Simulated fake data — mimics what the database would return
-    const users = [
-      { id: "1", name: 'John Doe' },
-      { id: "2", name: 'Amy Rose' },
-      { id: "3", name: 'Jack Black' },
-    ];
+ try {
+    const pool = await getConnection();
+    const result = await pool.request().query(`select * from users`)
 
-    // Simulate async behavior
-    await new Promise((resolve) => setTimeout(resolve, 100)); // optional delay
-
-    return users;
+    return result.recordset;
   } catch (err) {
-    console.error('Simulated Error:', err);
-    throw new Error('Failed to fetch brands (mock)');
+    console.error('Error fetching users from DB', err);
+    throw new Error('Failed to fetch users from database')
   }
 }
 
 export async function fetchLocation() {
   try {
-    // Simulated fake data — mimics what the database would return
-    const locations = [
-      { id: "1", name: 'HQ-ISM-ComputerRoom' },
-      { id: "2", name: 'HQ-ISM-DataCenter' },
-      { id: "3", name: 'HQ-HR' },
-    ];
+    const pool = await getConnection();
+    const result = await pool.request().query(`select * from location`)
 
-    // Simulate async behavior
-    await new Promise((resolve) => setTimeout(resolve, 100)); // optional delay
-
-    return locations;
+    return result.recordset;
   } catch (err) {
-    console.error('Simulated Error:', err);
-    throw new Error('Failed to fetch brands (mock)');
+    console.error('Error fetching locations from DB', err);
+    throw new Error('Failed to fetch locations from database')
   }
 }
 

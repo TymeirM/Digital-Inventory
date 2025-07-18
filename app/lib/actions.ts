@@ -13,12 +13,24 @@ export async function addItem(formData: FormData)
         typeId: formData.get("typeId"),
         brandId: formData.get("brandId"),
         sn: formData.get("s/n"),
-        assetTag: formData.get("AssetTag"),
+        assetTag: formData.get("assettag"),
         userId: formData.get("userId"),
         locationId: formData.get("locationId"),
+        description: formData.get("description"),
         
     }
     console.log(rawFormData);
+// Insert new item
+    await pool
+        .request()
+        .input("type_id", sql.VarChar, rawFormData.typeId)
+        .input("brand_id", sql.VarChar, rawFormData.brandId)
+        .input("serial_number", sql.VarChar, rawFormData.sn)
+        .input("asset_tag", sql.VarChar, rawFormData.assetTag)
+        .input("user_id", sql.VarChar, rawFormData.userId)
+        .input("location_id", sql.VarChar, rawFormData.locationId)
+        .input("description", sql.Text, rawFormData.description)
+        .query("INSERT INTO dbo.items (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description) VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)");
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
@@ -50,15 +62,23 @@ export async function addBrandType(formData: FormData)
 export async function addLocation(formData: FormData)
 {
     const rawFormData = {
-        addressID: formData.get("addressID"),
+        addressID: formData.get("address"),
         building: formData.get("building"),
         department: formData.get("department"),
         room: formData.get("room"),
         shelf: formData.get("shelf"),
     }
     console.log(rawFormData);
+    // Insert new location
+    await pool
+        .request()
+        .input("address", sql.VarChar, rawFormData.addressID)
+        .input("building", sql.VarChar, rawFormData.building)
+        .input("department", sql.VarChar, rawFormData.department)
+        .input("room", sql.VarChar, rawFormData.room)
+        .input("shelf", sql.VarChar, rawFormData.shelf)
+        .query("INSERT INTO dbo.location (address, building, department, room, shelf) VALUES (@address, @building, @department, @room, @shelf)");
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
-    
