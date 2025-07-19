@@ -14,6 +14,26 @@ export async function fetchTypes() {
   }
 }
 
+export async function fetchTypebyBrand(brandId: number) {
+  try {
+    console.log("brandId inside data.ts",brandId)
+    const pool = await getConnection();
+    const result = await pool.request()
+    .input("brand_id",sql.Int,brandId)
+    .query(`select t.type_id, t.name
+           from Type t
+           join brand_type bt 
+           on t.type_id = bt.type_id 
+           where brand_id = @brand_id `)
+    
+    return result.recordset;
+    
+  } catch (err) {
+    console.error('Error fetching types from DB', err);
+    throw new Error('Failed to fetch types from database');
+  }
+}
+
 export async function fetchBrands() {
   try {
     const pool = await getConnection();
