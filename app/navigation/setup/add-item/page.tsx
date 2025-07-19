@@ -6,13 +6,11 @@ export default async function Page()
 {
     
 
-    const types = await fetchTypes();
     const brands = await fetchBrands();
-    const users = await fetchUsers();
-    const locations = await fetchLocation();
+    
     
     return( <main>
-            <Form types={types} brands={brands} users={users} locations={locations} />
+            <Form brands={brands} />
         </main>)
 
 

@@ -1,12 +1,12 @@
 
 export type TypeField = {
-  id: string;
+  type_id: string;
   name: string;
 };
 
 
 export type BrandField = {
-  id: string;
+  brand_id: string;
   name: string;
 };
 
