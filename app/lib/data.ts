@@ -70,3 +70,27 @@ export async function fetchLocation() {
   }
 }
 
+export async function fetchItems({
+  query,
+  filters, // optional: for future checkbox filters
+}: {
+  query?: string;
+  filters?: { [key: string]: string | boolean }; // optional, structure can change later
+}) {
+  const searchTerm = query ? `%${query}%` : "%%";
+  const pool = await getConnection();
+  
+  const result = await pool
+    .request()
+    .input("searchTerm", sql.VarChar, searchTerm)
+    .query(`
+      SELECT *
+      FROM items
+      WHERE
+        asset_tag LIKE @searchTerm OR
+        serial_number LIKE @searchTerm OR
+        description LIKE @searchTerm
+    `);
+
+  return result.recordset;
+}

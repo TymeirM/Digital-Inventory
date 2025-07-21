@@ -2,10 +2,14 @@ import { auth0 } from "@/app/lib/auth0";
 import Search from "@/app/ui/search";
 import Link from "next/link";
 import Image from "next/image";
+import { fetchItems } from "@/app/lib/data";
 
-export default async function LoginPage() 
+export default async function LoginPage({searchParams}:{searchParams?: {query?: string}})
+
 {
-  
+  const query = searchParams?.query || "";
+  const items = await fetchItems({query})
+
   const session = await auth0.getSession();
 
   // If user is logged in
@@ -24,6 +28,15 @@ export default async function LoginPage()
 
   <div className="w-full max-w-md">
     <Search placeholder="Search items..." />
+     <ul className="mt-4 space-y-4">
+        {items.map((item) => (
+          <li key={item.id} className="border p-4 rounded-md shadow">
+            <p><strong>Asset Tag:</strong> {item.asset_tag}</p>
+            <p><strong>Serial Number:</strong> {item.serial_number}</p>
+            <p><strong>Description:</strong> {item.description}</p>
+          </li>
+        ))}
+      </ul>
   </div>
 
   <a href="/auth/logout">
