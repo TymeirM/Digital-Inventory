@@ -11,8 +11,9 @@ export type BrandField = {
 };
 
 export type UserField = {
-  id: string;
-  name: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
 };
 
 export type LocationField = {

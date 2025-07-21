@@ -15,9 +15,12 @@ export default async function AddItemWithBrand({ params}: PageProps)
 
   const brandName = decodeURIComponent(params.brandName);
   // Find brand by name from params
+
+  
   
   const brand = brands.find(b => b.name === brandName);
   const types = await fetchTypebyBrand(brand.brand_id);
+
 
   const users = await fetchUsers();
   const locations = await fetchLocation();
@@ -38,10 +41,10 @@ export default async function AddItemWithBrand({ params}: PageProps)
             id="brand"
             name="brandId"
             value={brandName}
-            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
-            disabled
+            className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
+            
           >
-            <option value={brandName}>{brandName}</option>
+            <option value={brand.brand_id}>{brandName}</option>
           </select>
         </div>
 
@@ -61,7 +64,7 @@ export default async function AddItemWithBrand({ params}: PageProps)
               Select Type
             </option>
             {types.map((type) => (
-              <option key={type.type_id} value={type.type_id}>
+              <option  value={type.type_id}>
                 {type.name}
               </option>
             ))}
@@ -98,6 +101,20 @@ export default async function AddItemWithBrand({ params}: PageProps)
           />
         </div>
 
+         {/* Description */}
+        <div>
+          <label htmlFor="Description" className="block text-sm font-medium text-gray-700 mb-2">
+            Enter Item Description
+          </label>
+          <input
+            type="text"
+            id="description"
+            name="description"
+            placeholder="Enter Item Description"
+            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
+          />
+        </div>
+
         {/* User Field */}
         <div>
           <label htmlFor="user" className="block text-sm font-medium text-gray-700 mb-2">
@@ -111,8 +128,8 @@ export default async function AddItemWithBrand({ params}: PageProps)
           >
             <option value="" disabled>Select User</option>
             {users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name}
+              <option key={user.user_id} value={user.user_id}>
+                {user.first_name} {user.last_name}
               </option>
             ))}
           </select>
