@@ -1,6 +1,7 @@
 
 
-import { TypeField, BrandField, UserField, LocationField } from '@/app/lib/definitions';
+
+
 import { fetchBrands, fetchTypebyBrand, fetchUsers, fetchLocation } from '@/app/lib/data';
 import { addItem } from '@/app/lib/actions';
 import Link from "next/link";

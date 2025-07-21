@@ -4,7 +4,7 @@ import { useState } from 'react';
 import {BrandField} from '@/app/lib/definitions';
 
 
-export default function Form({ brands }: { brands: BrandField[] }) {
+export default function SelectBrandForm({ brands }: { brands: BrandField[] }) {
   const [selectedBrand, setSelectedBrand] = useState('');
   const router = useRouter();
 

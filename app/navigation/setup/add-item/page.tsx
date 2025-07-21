@@ -1,5 +1,5 @@
-import Form from "@/app/ui/setup/add-item-form";
-import { fetchTypes, fetchBrands, fetchUsers, fetchLocation } from '@/app/lib/data'; 
+import SelectBrandForm from "@/app/ui/setup/select-brand-form";
+import { fetchBrands} from '@/app/lib/data'; 
 
 
 export default async function Page()
@@ -10,7 +10,7 @@ export default async function Page()
     
     
     return( <main>
-            <Form brands={brands} />
+            <SelectBrandForm brands={brands} />
         </main>)
 
 
