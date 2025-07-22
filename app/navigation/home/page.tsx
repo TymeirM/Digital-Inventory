@@ -1,15 +1,16 @@
 import { auth0 } from "@/app/lib/auth0";
-import Search from "@/app/ui/search";
+import SearchWithFilter from "@/app/ui/search";
 import Link from "next/link";
 import Image from "next/image";
-import { fetchItems } from "@/app/lib/data";
+import { fetchItems, fetchFilters } from "@/app/lib/data";
 
 export default async function LoginPage({searchParams}:{searchParams?: {query?: string}})
 
 {
   const query = searchParams?.query || "";
   const items = await fetchItems({query})
-  console.log(items)
+  const filters = await fetchFilters();
+  console.log(filters)
 
   const session = await auth0.getSession();
 
@@ -28,7 +29,7 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
   </Link>
 
   <div className="w-full max-w-md">
-    <Search placeholder="Search items..." />
+    <SearchWithFilter filters={filters}/>
     {query === "" ? (
         <p className="mt-6 text-center text-gray-500"></p>
       ) : items.length === 0 ? (
