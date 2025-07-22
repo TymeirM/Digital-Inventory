@@ -72,25 +72,37 @@ export async function fetchLocation() {
 
 export async function fetchItems({
   query,
-  filters, // optional: for future checkbox filters
+  //filters, // optional: for future checkbox filters
 }: {
   query?: string;
-  filters?: { [key: string]: string | boolean }; // optional, structure can change later
+  //filters?: { [key: string]: string | boolean }; // optional, structure can change later
 }) {
-  const searchTerm = query ? `%${query}%` : "%%";
+
+  if (!query)
+    return [];
+
+  const searchTerm = `%${query}%`;
+
   const pool = await getConnection();
   
-  const result = await pool
-    .request()
-    .input("searchTerm", sql.VarChar, searchTerm)
-    .query(`
-      SELECT *
-      FROM items
-      WHERE
-        asset_tag LIKE @searchTerm OR
-        serial_number LIKE @searchTerm OR
-        description LIKE @searchTerm
-    `);
+const result = await pool
+  .request()
+  .input("searchTerm", sql.VarChar, `%${searchTerm}%`) // <-- Add wildcards
+  .query(`
+    SELECT
+      items.item_id,
+      brand.name,
+      Type.name,
+      items.serial_number,
+      items.description
+    from items
+      inner join brand on items.brand_id = brand.brand_id
+      inner join Type on items.type_id = Type.type_id 
+    WHERE
+      brand.name COLLATE SQL_Latin1_General_CP1_CI_AS LIKE @searchTerm OR
+      Type.name COLLATE SQL_Latin1_General_CP1_CI_AS LIKE @searchTerm 
+      
+  `);
 
   return result.recordset;
 }

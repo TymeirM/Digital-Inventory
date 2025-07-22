@@ -9,6 +9,7 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
 {
   const query = searchParams?.query || "";
   const items = await fetchItems({query})
+  console.log(items)
 
   const session = await auth0.getSession();
 
@@ -28,15 +29,22 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
 
   <div className="w-full max-w-md">
     <Search placeholder="Search items..." />
-     <ul className="mt-4 space-y-4">
-        {items.map((item) => (
-          <li key={item.id} className="border p-4 rounded-md shadow">
-            <p><strong>Asset Tag:</strong> {item.asset_tag}</p>
-            <p><strong>Serial Number:</strong> {item.serial_number}</p>
-            <p><strong>Description:</strong> {item.description}</p>
-          </li>
-        ))}
-      </ul>
+    {query === "" ? (
+        <p className="mt-6 text-center text-gray-500"></p>
+      ) : items.length === 0 ? (
+        <p className="mt-6 text-center text-gray-500">No items found for "{query}".</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {items.map((item) => (
+            <li key={item.id} className="border p-4 rounded-md shadow">
+              <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+              <p><strong>SN: </strong>{item.serial_number}</p>
+              <p className="text-gray-500">{item.description}</p>
+              
+            </li>
+          ))}
+        </ul>
+      )}
   </div>
 
   <a href="/auth/logout">
