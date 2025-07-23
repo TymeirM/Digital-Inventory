@@ -9,7 +9,6 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
   const query = searchParams?.query || "";
   const items = await fetchItems({query})
   const filters = await fetchFilters();
-  console.log(filters)
   const session = await auth0.getSession();
 
   // If user is logged in
