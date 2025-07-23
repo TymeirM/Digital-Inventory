@@ -176,6 +176,29 @@ export async function fetchFilters()
 
 }
 
+export async function fetchItemById()
+{
+    try{
+      const pool = await getConnection()
+      const [brands, types, locations] = await Promise.all([
+      pool.request().query('SELECT brand_id, name FROM brand'),
+      pool.request().query('SELECT type_id, name FROM Type'),
+      pool.request().query('SELECT location_id, building, address FROM location'),
+  ]);
+
+    return{
+      brands: brands.recordset,
+      types: types.recordset,
+      locations: locations.recordset
+      }
+  }
+    catch (err) {
+    console.error('Error fetching filters from DB', err);
+    throw new Error('Failed to fetch filters from database')
+    }
+
+}
+
     
   
 
