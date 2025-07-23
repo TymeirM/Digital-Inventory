@@ -14,6 +14,26 @@ export async function fetchTypes() {
   }
 }
 
+export async function fetchTypebyBrand(brandId: number) {
+  try {
+    console.log("brandId inside data.ts",brandId)
+    const pool = await getConnection();
+    const result = await pool.request()
+    .input("brand_id",sql.Int,brandId)
+    .query(`select t.type_id, t.name
+           from Type t
+           join brand_type bt 
+           on t.type_id = bt.type_id 
+           where brand_id = @brand_id `)
+    
+    return result.recordset;
+    
+  } catch (err) {
+    console.error('Error fetching types from DB', err);
+    throw new Error('Failed to fetch types from database');
+  }
+}
+
 export async function fetchBrands() {
   try {
     const pool = await getConnection();
@@ -49,4 +69,113 @@ export async function fetchLocation() {
     throw new Error('Failed to fetch locations from database')
   }
 }
+
+export async function fetchItems({
+  query,
+  filters,
+}: {
+  query?: string;
+  filters?: { 
+    brand?: string[];
+    type?: string[];
+    location?: string[];
+  };
+}) {
+
+  if (!query && !filters)
+    return [];
+
+  const searchTerm = `%${query}%`;
+
+  const pool = await getConnection();
+  
+const request  = await pool  .request().input("searchTerm", sql.VarChar, `%${searchTerm}%`) 
+
+//build sql dynamically
+ let sqlQuery = `
+    SELECT
+      items.item_id,
+      brand.name,
+      Type.name,
+      items.serial_number,
+      items.description
+    from items
+      inner join brand on items.brand_id = brand.brand_id
+      inner join Type on items.type_id = Type.type_id
+      inner join location on items.location_id = location.location_id 
+    WHERE
+      1=1
+      
+  `;
+if (query) {
+  sqlQuery += `
+    AND (
+      brand.name COLLATE SQL_Latin1_General_CP1_CI_AS LIKE @searchTerm OR
+      Type.name COLLATE SQL_Latin1_General_CP1_CI_AS LIKE @searchTerm OR
+      items.serial_number LIKE @searchTerm OR
+      items.description LIKE @searchTerm
+    )
+  `;
+}
+
+//add brand filter
+if(filters?.brand && filters.brand.length > 0)
+{
+  const placeholders = filters.brand.map((_, i) => `@brand${i}`).join(", ");
+  sqlQuery += ` and items.brand_id in (${placeholders})`;
+  filters.brand.forEach((id,i) =>{
+    request.input(`brand${i}`,sql.VarChar, id);
+  })
+}
+
+//add type filter
+if(filters?.type && filters.type.length > 0)
+{
+  const placeholders = filters.type.map((_, i) => `@type${i}`).join(", ");
+  sqlQuery += ` and items.type_id in (${placeholders})`;
+  filters.type.forEach((id,i) =>{
+    request.input(`type${i}`,sql.VarChar, id);
+  })
+}
+
+//add brand filter
+if(filters?.location && filters.location.length > 0)
+{
+  const placeholders = filters.location.map((_, i) => `@location${i}`).join(", ");
+  sqlQuery += ` and items.location_id in (${placeholders})`;
+  filters.location.forEach((id,i) =>{
+    request.input(`location${i}`,sql.VarChar, id);
+  })
+}
+
+  const result = await request.query(sqlQuery)
+  return result.recordset;
+}
+
+export async function fetchFilters()
+{
+    try{
+      const pool = await getConnection()
+      const [brands, types, locations] = await Promise.all([
+      pool.request().query('SELECT brand_id, name FROM brand'),
+      pool.request().query('SELECT type_id, name FROM Type'),
+      pool.request().query('SELECT location_id, building, address FROM location'),
+  ]);
+
+    return{
+      brands: brands.recordset,
+      types: types.recordset,
+      locations: locations.recordset
+      }
+  }
+    catch (err) {
+    console.error('Error fetching filters from DB', err);
+    throw new Error('Failed to fetch filters from database')
+    }
+
+
+}
+
+    
+  
 

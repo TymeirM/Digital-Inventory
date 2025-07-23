@@ -13,7 +13,7 @@ export async function addItem(formData: FormData)
         typeId: formData.get("typeId"),
         brandId: formData.get("brandId"),
         sn: formData.get("s/n"),
-        assetTag: formData.get("assettag"),
+        assetTag: formData.get("AssetTag"),
         userId: formData.get("userId"),
         locationId: formData.get("locationId"),
         description: formData.get("description"),
@@ -38,22 +38,33 @@ export async function addItem(formData: FormData)
 export async function addBrandType(formData: FormData)
 {
     const rawFormData = {
-        typeId: formData.get("typeId"),
-        brandId: formData.get("brandId"),  
+        brandName: formData.get("brandName"),
+        //list of type ids from type checkbox
+        selectedTypeIds: formData.getAll("typeNames").map((id) => Number(id)),
+        
     }
     console.log(rawFormData);
 
-     // Insert new type
-  await pool
-    .request()
-    .input("name", sql.VarChar, rawFormData.typeId)
-    .query("INSERT INTO dbo.Type (name) VALUES (@name)");
+    
+    // Insert new brand and get new brand's id
+  const brandInsert = await pool
+  .request()
+  .input("name", sql.VarChar, rawFormData.brandName)
+  .query("INSERT INTO dbo.brand (name) output inserted.brand_id VALUES (@name)");
 
-  // Insert new brand
-  await pool
-    .request()
-    .input("name", sql.VarChar, rawFormData.brandId)
-    .query("INSERT INTO dbo.brand (name) VALUES (@name)");
+  //parse the brand id from the sql insert return statement
+  const brandId = brandInsert.recordset[0].brand_id
+  console.log(brandId)
+
+  //insert into brand_type table for each selected type_id
+    for (const typeId of rawFormData.selectedTypeIds)
+    {
+        await pool
+        .request()
+        .input("brand_id",sql.Int, brandId)
+        .input("type_id",sql.Int, typeId)
+        .query("insert into dbo.brand_type (brand_id, type_id) values(@brand_id,@type_id)")
+    }
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
@@ -78,6 +89,26 @@ export async function addLocation(formData: FormData)
         .input("room", sql.VarChar, rawFormData.room)
         .input("shelf", sql.VarChar, rawFormData.shelf)
         .query("INSERT INTO dbo.location (address, building, department, room, shelf) VALUES (@address, @building, @department, @room, @shelf)");
+
+    revalidatePath("/navigation/home");
+    redirect("/navigation/home")
+}
+
+export async function addType(formData: FormData)
+{
+    const rawFormData = {
+        typeId: formData.get("typeId"),
+        
+    }
+    console.log(rawFormData);
+
+     // Insert new type
+  await pool
+    .request()
+    .input("name", sql.VarChar, rawFormData.typeId)
+    .query("INSERT INTO dbo.Type (name) VALUES (@name)");
+
+
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")

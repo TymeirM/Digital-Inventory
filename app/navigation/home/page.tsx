@@ -1,11 +1,17 @@
 import { auth0 } from "@/app/lib/auth0";
-import Search from "@/app/ui/search";
+import SearchWithFilter from "@/app/ui/search";
 import Link from "next/link";
 import Image from "next/image";
+import { fetchItems, fetchFilters } from "@/app/lib/data";
 
-export default async function LoginPage() 
+export default async function LoginPage({searchParams}:{searchParams?: {query?: string}})
+
 {
-  
+  const query = searchParams?.query || "";
+  const items = await fetchItems({query})
+  const filters = await fetchFilters();
+  console.log(filters)
+
   const session = await auth0.getSession();
 
   // If user is logged in
@@ -23,7 +29,23 @@ export default async function LoginPage()
   </Link>
 
   <div className="w-full max-w-md">
-    <Search placeholder="Search items..." />
+    <SearchWithFilter filters={filters}/>
+    {query === "" ? (
+        <p className="mt-6 text-center text-gray-500"></p>
+      ) : items.length === 0 ? (
+        <p className="mt-6 text-center text-gray-500">No items found for "{query}".</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {items.map((item) => (
+            <li key={item.id} className="border p-4 rounded-md shadow">
+              <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+              <p><strong>SN: </strong>{item.serial_number}</p>
+              <p className="text-gray-500">{item.description}</p>
+              
+            </li>
+          ))}
+        </ul>
+      )}
   </div>
 
   <a href="/auth/logout">

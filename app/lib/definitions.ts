@@ -1,21 +1,26 @@
 
 export type TypeField = {
-  id: string;
+  type_id: string;
   name: string;
 };
 
 
 export type BrandField = {
-  id: string;
+  brand_id: string;
   name: string;
 };
 
 export type UserField = {
-  id: string;
-  name: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
 };
 
 export type LocationField = {
-  id: string;
-  name: string;
+  location_id: number;
+  address: string;
+  building: number;
+  room: string;
+  shelf: string;
+  department: string 
 };
