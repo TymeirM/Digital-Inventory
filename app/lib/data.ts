@@ -50,12 +50,7 @@ export async function fetchLocation() {
   }
 }
 
-export async function fetchItems({
-  query,
-  filters,
-}: {
-  query?: string;
-  filters?: { 
+export async function fetchItems({query,filters,}: {query?: string;filters?: { 
     brand?: string[];
     type?: string[];
     location?: string[];
@@ -65,6 +60,7 @@ export async function fetchItems({
   if (!query && !filters)
     return [];
 
+  console.log(filters)
   const searchTerm = `%${query}%`;
 
   const pool = await getConnection();
