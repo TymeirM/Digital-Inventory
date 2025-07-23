@@ -37,11 +37,12 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
       ) : (
         <ul className="mt-4 space-y-4">
           {items.map((item) => (
-            <li key={item.id} className="border p-4 rounded-md shadow">
-              <p><strong>{item.name[0]} {item.name[1]}</strong></p>
-              <p><strong>SN: </strong>{item.serial_number}</p>
-              <p className="text-gray-500">{item.description}</p>
-              
+            <li key={item.item_id} className="border p-4 rounded-md shadow">
+              <Link href = {`/navigation/item-details/${item.item_id}`}>
+                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+                <p><strong>SN: </strong>{item.serial_number}</p>
+                <p className="text-gray-500">{item.description}</p>
+              </Link>
             </li>
           ))}
         </ul>
