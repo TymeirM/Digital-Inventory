@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ItemPreviewForm } from "@/app/ui/setup/preview-button";
 import { addItem } from '@/app/lib/actions';
@@ -22,14 +23,13 @@ interface Props {
   export default function AddItemForm({ brand, types, users, locations }: Props) {
     const [formData, setFormData] = useState<any>(null);
     const [showPreview, setShowPreview] = useState(false);
-  
+  const router = useRouter();
     function handlePreview(e: React.FormEvent<HTMLFormElement>) {
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       const form = Object.fromEntries(data.entries());
       
       console.log("Form data:", form); // Debug log
-      
       setFormData(form);
       setShowPreview(true);
     }
@@ -54,7 +54,11 @@ interface Props {
     return (
         <form onSubmit={handlePreview}>
           {/* Page Title */}
-          <h1 className="text-xl font-bold mb-4 text-gray-800">Add Item</h1>
+          <h1 className="text-xl font-bold mb-4 text-gray-800 cursor-pointer hover:underline"
+          onClick={() => router.push("/navigation/setup/add-item")}>
+            Add Item
+          </h1>
+
           <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
     
             {/* Brand Dropdown - preselected */}
@@ -200,3 +204,4 @@ interface Props {
       );
 
   }
+  
