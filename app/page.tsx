@@ -33,13 +33,8 @@ export default function LoginPage() {
   );
    
   }  
-  if(session)
-  {
-    return(
-        redirect("/navigation/home")
-    )
-  }
+  
 
 
   
-}
+

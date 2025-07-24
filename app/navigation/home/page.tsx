@@ -23,7 +23,7 @@ export default async function LoginPage({searchParams,}: {searchParams?: { [key:
   const session = await auth0.getSession();
 
   // If user is logged in
-  if(session)
+
   return (
     <div className="flex flex-col items-center mt-4 md:mt-8">
   <Link href="/navigation/home" className="mb-2">
