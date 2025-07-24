@@ -4,6 +4,7 @@ import { addBrandType } from '@/app/lib/actions';
 import Link from 'next/link';
 import { useState } from 'react';
 import { TypeField } from '@/app/lib/definitions';
+import { PreviewBrandForm } from './preview-button';
 
 interface FormProps {
   types: TypeField[];
@@ -13,10 +14,60 @@ interface FormProps {
 
 export default function AddBrandTypeForm({ types }: FormProps) {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]); 
+  const [formData, setFormData] = useState<any>(null);
+      const [showPreview, setShowPreview] = useState(false);
+    
+      function handlePreview(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
 
+        const form = {
+        brandName: data.get("brandName") as string,
+        typeNames: data.getAll("typeNames") as string[], // ✅ get all selected types
+      };
+
+      console.log("Form data:", form); // Debug
+        
+        
+        setFormData(form);
+        setShowPreview(true);
+      }
+  
+      if (showPreview && formData) {
+  
+        
+        const previewFormData = {
+          brandName: formData.brandName,
+          typeNames: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[1])
+        }
+
+        const actionFormData = {
+          brandName: formData.brandName,
+          typeIds: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[0])
+        }
+
+         console.log(previewFormData)
+  
+        return (
+         
+          <PreviewBrandForm
+            formData={previewFormData}
+            onCancel={() => setShowPreview(false)}
+            onConfirm={async () => {
+              try {
+                await addBrandType(actionFormData);
+                // Optionally redirect after successful submission
+              } catch (error) {
+                console.error("Error submitting form:", error);
+              }
+            }}
+          />
+        );
+      }
+  
   
   return (
-    <form action={addBrandType}>
+    <form onSubmit={handlePreview}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
         {/* Brand Field */}
         <div>
@@ -43,7 +94,7 @@ export default function AddBrandTypeForm({ types }: FormProps) {
                 <input
                   type="checkbox"
                   name="typeNames"
-                  value={type.type_id}
+                  value={JSON.stringify([type.type_id, type.name])}
                   checked={selectedTypes.includes(type.type_id)}
                   onChange={(e) => {
                     const id = type.type_id;

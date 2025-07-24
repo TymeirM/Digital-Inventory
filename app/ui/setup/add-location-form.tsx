@@ -3,31 +3,51 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {addLocation} from '@/app/lib/actions';
+import {PreviewLocationForm}  from './preview-button';
+
 export default function AddLocationForm() {
-  const [address, setAddress] = useState('');
-  const [building, setBuilding] = useState('');
-  const [department, setDepartment] = useState('');
-  const [room, setRoom] = useState('');
-  const [shelf, setShelf] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    console.log('Address:', address);
-    console.log('Building:', building);
-    console.log('Department:', department);
-    console.log('Room:', room);
-    console.log('Shelf:', shelf);
-
-    setAddress('');
-    setBuilding('');
-    setDepartment('');
-    setRoom('');
-    setShelf('');
-  };
-
+  const [formData, setFormData] = useState<any>(null);
+          const [showPreview, setShowPreview] = useState(false);
+        
+          function handlePreview(e: React.FormEvent<HTMLFormElement>) {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const form = Object.fromEntries(data.entries());
+            
+            setFormData(form);
+            setShowPreview(true);
+          }
+      
+          if (showPreview && formData) {
+      
+            
+            const previewFormData = {
+              address: formData.address,
+              building: formData.building,
+              department: formData.department,
+              room: formData.building,
+              shelf: formData.shelf,
+              
+            }
+            return (
+             
+              <PreviewLocationForm
+                formData={previewFormData}
+                onCancel={() => setShowPreview(false)}
+                onConfirm={async () => {
+                  try {
+                    await addLocation(previewFormData);
+                    // Optionally redirect after successful submission
+                  } catch (error) {
+                    console.error("Error submitting form:", error);
+                  }
+                }}
+              />
+            );
+          }
+   
   return (
-   <form action = {addLocation}>
+   <form onSubmit={handlePreview}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
 
         {/* Address Field */}
@@ -39,8 +59,6 @@ export default function AddLocationForm() {
             type="text"
             id="addressID"
             name="address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
             placeholder="Enter Address"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm"
             required
@@ -56,8 +74,6 @@ export default function AddLocationForm() {
             type="text"
             id="building"
             name="building"
-            value={building}
-            onChange={(e) => setBuilding(e.target.value)}
             placeholder="Enter Building"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm"
             required
@@ -73,8 +89,6 @@ export default function AddLocationForm() {
             type="text"
             id="department"
             name="department"
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
             placeholder="Enter Department"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm"
             required
@@ -90,8 +104,6 @@ export default function AddLocationForm() {
             type="text"
             id="room"
             name="room"
-            value={room}
-            onChange={(e) => setRoom(e.target.value)}
             placeholder="Enter Room"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm"
             required
@@ -107,8 +119,6 @@ export default function AddLocationForm() {
             type="text"
             id="shelf"
             name="shelf"
-            value={shelf}
-            onChange={(e) => setShelf(e.target.value)}
             placeholder="Enter Shelf"
             className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm"
             required
@@ -126,7 +136,7 @@ export default function AddLocationForm() {
         </Link>
         <button
           type="submit"
-          className="flex h-10 items-center rounded-lg bg-black px-6 text-sm font-medium text-white hover:bg-gray-800"
+          className="flex h-10 items-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
         >
           Submit
         </button>
