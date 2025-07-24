@@ -30,14 +30,28 @@ interface Props {
       const form = Object.fromEntries(data.entries());
       
       console.log("Form data:", form); // Debug log
+      
       setFormData(form);
       setShowPreview(true);
     }
 
     if (showPreview && formData) {
+
+      const previewFormData = {
+        brandName: JSON.parse(formData.typeId)[1],
+        typeName: JSON.parse(formData.brandId)[1],
+        serialNumber: formData.serialNumber,
+        assetTag: formData.assetTag,
+        description: formData.description,
+        userName: JSON.parse(formData.userId)[1],
+        locationName: JSON.parse(formData.locationId)[1],
+        
+    }
+
       return (
+       
         <ItemPreviewForm
-          formData={formData}
+          formData={previewFormData}
           onCancel={() => setShowPreview(false)}
           onConfirm={async () => {
             try {
@@ -73,7 +87,9 @@ interface Props {
                 className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
                 
               >
-                <option value={brand.brand_id}>{brand.name}</option>
+                <option value={JSON.stringify([brand.brand_id, brand.name])}>
+                {brand.name}
+                </option>
               </select>
             </div>
     
@@ -93,7 +109,7 @@ interface Props {
                   Select Type
                 </option>
                 {types.map((type) => (
-                  <option  value={type.type_id}>
+                  <option value={JSON.stringify([type.type_id, type.name])}>
                     {type.name}
                   </option>
                 ))}
@@ -157,7 +173,7 @@ interface Props {
               >
                 <option value="" disabled>Select User</option>
                 {users.map((user) => (
-                  <option key={user.user_id} value={user.user_id}>
+                  <option value={JSON.stringify([user.user_id, user.first_name, user.last_name])}>
                     {user.first_name} {user.last_name}
                   </option>
                 ))}
@@ -177,7 +193,7 @@ interface Props {
               >
                 <option value="" disabled>Select Location</option>
                   {locations.map((location) => (
-                <option key={location.location_id} value={location.location_id}>
+                <option value={JSON.stringify([location.location_id, location.address, location.building, location.department, location.room, location.shelf])}>
                   {location.address}-{location.building}-{location.department}-{location.room}-{location.shelf}
                 </option>
                 ))}

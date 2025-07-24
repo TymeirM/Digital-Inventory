@@ -4,21 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
 
-export default async function LoginPage({searchParams,}: {searchParams?: { [key: string]: string };}) {
+export default async function LoginPage({searchParams}:{searchParams?: {query?: string}}){
+    
   const query = searchParams?.query || "";
-
-  const brands = searchParams?.brand?.split(",") ?? [];
-  const types = searchParams?.type?.split(",") ?? [];
-  const locations = searchParams?.location?.split(",") ?? [];
-
-  const items = await fetchItems({
-    query,
-    filters: {
-      brand: brands,
-      type: types,
-      location: locations,
-    },
-  });
+  const items = await fetchItems({query})
   const filters = await fetchFilters();
   const session = await auth0.getSession();
 
