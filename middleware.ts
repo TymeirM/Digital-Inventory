@@ -1,13 +1,8 @@
-import { auth0 } from "@/app/lib/auth0";
-import { NextRequest } from 'next/server';
-
-export async function middleware(request: NextRequest) {
-  console.log('Middleware running on:', request.nextUrl.pathname);
-  return auth0.middleware(request);
-}
-
+import NextAuth from 'next-auth';
+import { authConfig } from './auth.config';
+ 
+export default NextAuth(authConfig).auth;
+ 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)',
-  ],
+  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
 };
