@@ -7,29 +7,29 @@ import { getConnection } from "./db";
 
 const pool = await getConnection()
 
-export async function addItem(formData: FormData)
+export async function addItem(formData: any)
 {
     console.log(formData)
     const rawFormData = {
-        typeId: formData.get("typeId"),
-        brandId: formData.get("brandId"),
-        sn: formData.get("serialNumber"),
-        assetTag: formData.get("assetTag"),
-        userId: formData.get("userId"),
-        locationId: formData.get("locationId"),
-        description: formData.get("description"),
+        brandId: JSON.parse(formData.brandId)[0],
+        typeId: JSON.parse(formData.typeId)[0],
+        serialNumber: formData.serialNumber,
+        assetTag: formData.assetTag,
+        description: formData.description,
+        userId: JSON.parse(formData.userId)[0],
+        locationId: JSON.parse(formData.locationId)[0],
         
     }
     console.log(rawFormData);
 // Insert new item
     await pool
         .request()
-        .input("type_id", sql.VarChar, rawFormData.typeId)
-        .input("brand_id", sql.VarChar, rawFormData.brandId)
-        .input("serial_number", sql.VarChar, rawFormData.sn)
+        .input("type_id", sql.Int, rawFormData.typeId)
+        .input("brand_id", sql.Int, rawFormData.brandId)
+        .input("serial_number", sql.VarChar, rawFormData.serialNumber)
         .input("asset_tag", sql.VarChar, rawFormData.assetTag)
-        .input("user_id", sql.VarChar, rawFormData.userId)
-        .input("location_id", sql.VarChar, rawFormData.locationId)
+        .input("user_id", sql.Int, rawFormData.userId)
+        .input("location_id", sql.Int, rawFormData.locationId)
         .input("description", sql.Text, rawFormData.description)
         .query("INSERT INTO dbo.items (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description) VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)");
 

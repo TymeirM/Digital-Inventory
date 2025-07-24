@@ -5,13 +5,13 @@ import React from 'react';
 // Item Preview Component
 interface PreviewFormProps {
   formData: {
-    brandId: string;
-    typeId: string;
+    brandName: string;
+    typeName: string;
     serialNumber: string;
     assetTag: string;
     description: string;
-    userId: string;
-    locationId: string;
+    userName: string;
+    locationName: string;
   };
   onCancel: () => void;
   onConfirm: () => void;
@@ -23,13 +23,13 @@ export function ItemPreviewForm({ formData, onCancel, onConfirm }: PreviewFormPr
     <div className="bg-white p-6 rounded shadow-md space-y-4">
       <h2 className="text-xl font-bold">Preview Item Details</h2>
       <ul className="space-y-2 text-gray-800">
-        <li><strong>Brand:</strong> {formData.brandId}</li>
-        <li><strong>Type:</strong> {formData.typeId}</li>
+        <li><strong>Brand:</strong> {formData.brandName}</li>
+        <li><strong>Type:</strong> {formData.typeName}</li>
         <li><strong>Serial Number:</strong> {formData.serialNumber}</li>
         <li><strong>Asset Tag:</strong> {formData.assetTag}</li>
         <li><strong>Description:</strong> {formData.description}</li>
-        <li><strong>User:</strong> {formData.userId}</li>
-        <li><strong>Location:</strong> {formData.locationId}</li>
+        <li><strong>User:</strong> {formData.userName}</li>
+        <li><strong>Location:</strong> {formData.locationName}</li>
       </ul>
       <div className="flex justify-end space-x-4">
         <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
