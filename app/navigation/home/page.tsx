@@ -4,14 +4,22 @@ import Link from "next/link";
 import Image from "next/image";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
 
-export default async function LoginPage({searchParams}:{searchParams?: {query?: string}})
-
-{
+export default async function LoginPage({searchParams,}: {searchParams?: { [key: string]: string };}) {
   const query = searchParams?.query || "";
-  const items = await fetchItems({query})
-  const filters = await fetchFilters();
-  console.log(filters)
 
+  const brands = searchParams?.brand?.split(",") ?? [];
+  const types = searchParams?.type?.split(",") ?? [];
+  const locations = searchParams?.location?.split(",") ?? [];
+
+  const items = await fetchItems({
+    query,
+    filters: {
+      brand: brands,
+      type: types,
+      location: locations,
+    },
+  });
+  const filters = await fetchFilters();
   const session = await auth0.getSession();
 
   // If user is logged in
@@ -37,11 +45,12 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
       ) : (
         <ul className="mt-4 space-y-4">
           {items.map((item) => (
-            <li key={item.id} className="border p-4 rounded-md shadow">
-              <p><strong>{item.name[0]} {item.name[1]}</strong></p>
-              <p><strong>SN: </strong>{item.serial_number}</p>
-              <p className="text-gray-500">{item.description}</p>
-              
+            <li key={item.item_id} className="border p-4 rounded-md shadow">
+              <Link href = {`/navigation/item-details/${item.item_id}`}>
+                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+                <p><strong>SN: </strong>{item.serial_number}</p>
+                <p className="text-gray-500">{item.description}</p>
+              </Link>
             </li>
           ))}
         </ul>

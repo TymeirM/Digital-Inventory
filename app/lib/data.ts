@@ -14,26 +14,6 @@ export async function fetchTypes() {
   }
 }
 
-export async function fetchTypebyBrand(brandId: number) {
-  try {
-    console.log("brandId inside data.ts",brandId)
-    const pool = await getConnection();
-    const result = await pool.request()
-    .input("brand_id",sql.Int,brandId)
-    .query(`select t.type_id, t.name
-           from Type t
-           join brand_type bt 
-           on t.type_id = bt.type_id 
-           where brand_id = @brand_id `)
-    
-    return result.recordset;
-    
-  } catch (err) {
-    console.error('Error fetching types from DB', err);
-    throw new Error('Failed to fetch types from database');
-  }
-}
-
 export async function fetchBrands() {
   try {
     const pool = await getConnection();
@@ -70,12 +50,7 @@ export async function fetchLocation() {
   }
 }
 
-export async function fetchItems({
-  query,
-  filters,
-}: {
-  query?: string;
-  filters?: { 
+export async function fetchItems({query,filters,}: {query?: string;filters?: { 
     brand?: string[];
     type?: string[];
     location?: string[];
@@ -85,6 +60,7 @@ export async function fetchItems({
   if (!query && !filters)
     return [];
 
+  console.log(filters)
   const searchTerm = `%${query}%`;
 
   const pool = await getConnection();
@@ -173,6 +149,63 @@ export async function fetchFilters()
     throw new Error('Failed to fetch filters from database')
     }
 
+
+}
+
+export async function fetchTypebyBrand(brandId: number) {
+  try {
+    
+    const pool = await getConnection();
+    const result = await pool.request()
+    .input("brand_id",sql.Int,brandId)
+    .query(`select t.type_id, t.name
+           from Type t
+           join brand_type bt 
+           on t.type_id = bt.type_id 
+           where brand_id = @brand_id `)
+    
+    return result.recordset;
+    
+  } catch (err) {
+    console.error('Error fetching types from DB', err);
+    throw new Error('Failed to fetch types from database');
+  }
+}
+
+export async function fetchItemById(itemId: number)
+{  try {
+    
+    const pool = await getConnection();
+    const result = await pool.request()
+    .input("item_id",sql.Int,itemId)
+    .query(`select
+              items.item_id,
+              items.serial_number,
+              items.description,
+              items.asset_tag,
+              brand.name,
+              Type.name,
+              location.address,
+              location.building,
+              location.department,
+              location.room,
+              location.shelf,
+              users.first_name,
+              users.last_name
+       from items
+      inner join brand on items.brand_id = brand.brand_id
+      inner join Type on items.type_id = Type.type_id
+      inner join location on items.location_id = location.location_id 
+      inner join users on items.user_id = users.user_id 
+      where 
+      item_id = @item_id`)
+    
+    return result.recordset;
+    
+  } catch (err) {
+    console.error('Error fetching item data from DB', err);
+    throw new Error('Failed to fetch item data from database');
+  }
 
 }
 

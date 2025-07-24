@@ -9,11 +9,12 @@ const pool = await getConnection()
 
 export async function addItem(formData: FormData)
 {
+    console.log(formData)
     const rawFormData = {
         typeId: formData.get("typeId"),
         brandId: formData.get("brandId"),
-        sn: formData.get("s/n"),
-        assetTag: formData.get("AssetTag"),
+        sn: formData.get("serialNumber"),
+        assetTag: formData.get("assetTag"),
         userId: formData.get("userId"),
         locationId: formData.get("locationId"),
         description: formData.get("description"),

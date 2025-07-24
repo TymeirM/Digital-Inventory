@@ -1,0 +1,184 @@
+'use client';
+import React from 'react';
+
+
+// Item Preview Component
+interface PreviewFormProps {
+  formData: {
+    brandId: string;
+    typeId: string;
+    serialNumber: string;
+    assetTag: string;
+    description: string;
+    userId: string;
+    locationId: string;
+  };
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+
+export function ItemPreviewForm({ formData, onCancel, onConfirm }: PreviewFormProps) {
+  return (
+    <div className="bg-white p-6 rounded shadow-md space-y-4">
+      <h2 className="text-xl font-bold">Preview Item Details</h2>
+      <ul className="space-y-2 text-gray-800">
+        <li><strong>Brand:</strong> {formData.brandId}</li>
+        <li><strong>Type:</strong> {formData.typeId}</li>
+        <li><strong>Serial Number:</strong> {formData.serialNumber}</li>
+        <li><strong>Asset Tag:</strong> {formData.assetTag}</li>
+        <li><strong>Description:</strong> {formData.description}</li>
+        <li><strong>User:</strong> {formData.userId}</li>
+        <li><strong>Location:</strong> {formData.locationId}</li>
+      </ul>
+      <div className="flex justify-end space-x-4">
+        <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
+        <button onClick={onConfirm} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+      </div>
+    </div>
+  );
+}
+
+
+// 2. Location Preview Component
+interface PreviewLocationFormProps {
+  data: {
+    address: string;
+    building: string;
+    department: string;
+    room: string;
+    shelf: string;
+  };
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+
+export function PreviewLocationForm({ data, onCancel, onConfirm }: PreviewLocationFormProps) {
+  return (
+    <div className="bg-white p-6 rounded shadow space-y-4">
+      <h2 className="text-xl font-bold">Preview Location</h2>
+      <ul className="space-y-2 text-gray-700">
+        <li><strong>Address:</strong> {data.address}</li>
+        <li><strong>Building:</strong> {data.building}</li>
+        <li><strong>Department:</strong> {data.department}</li>
+        <li><strong>Room:</strong> {data.room}</li>
+        <li><strong>Shelf:</strong> {data.shelf}</li>
+      </ul>
+      <div className="flex justify-end gap-4">
+        <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
+        <button onClick={onConfirm} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+      </div>
+    </div>
+  );
+}
+
+
+// Brand/Type Preview Component
+interface PreviewBrandFormProps {
+  data: {
+    brand: string;
+    types: string[];
+  };
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+
+export function PreviewBrandForm({ data, onCancel, onConfirm }: PreviewBrandFormProps) {
+  return (
+    <div className="bg-white p-6 rounded shadow space-y-4">
+      <h2 className="text-xl font-bold">Preview Brand & Types</h2>
+      <ul className="space-y-2 text-gray-700">
+        <li><strong>Brand:</strong> {data.brand}</li>
+        <li>
+          <strong>Selected Types:</strong>
+          <ul className="list-disc list-inside mt-1 ml-2 space-y-1">
+            {data.types.length > 0 ? (
+              data.types.map((type, index) => <li key={index}>{type}</li>)
+            ) : (
+              <li>None selected</li>
+            )}
+          </ul>
+        </li>
+      </ul>
+      <div className="flex justify-end gap-4">
+        <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
+        <button onClick={onConfirm} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+// Type Preview Component
+interface PreviewTypeFormProps {
+  data: {
+    typeName: string;
+  };
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+
+export function PreviewTypeForm({ data, onCancel, onConfirm }: PreviewTypeFormProps) {
+  return (
+    <div className="bg-white p-6 rounded shadow space-y-4">
+      <h2 className="text-xl font-bold">Preview Type</h2>
+      <ul className="space-y-2 text-gray-700">
+        <li><strong>Type Name:</strong> {data.typeName}</li>
+      </ul>
+      <div className="flex justify-end gap-4">
+        <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
+        <button onClick={onConfirm} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+      </div>
+    </div>
+  );
+}
+
+
+
+
+// Bulk Upload Preview Component
+
+
+interface BulkPreviewFormProps {
+  rows: any[];
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+
+export function BulkPreviewForm({ rows, onCancel, onConfirm }: BulkPreviewFormProps) {
+  return (
+    <div className="bg-white p-6 rounded shadow space-y-4">
+      <h2 className="text-xl font-bold">Preview Bulk Import</h2>
+      <div className="overflow-x-auto max-h-[400px] border rounded">
+        <table className="min-w-full text-sm text-left border">
+          <thead className="bg-gray-100">
+            <tr>
+              {Object.keys(rows[0] || {}).map((key) => (
+                <th key={key} className="px-4 py-2 border">{key}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i}>
+                {Object.values(row).map((val, j) => (
+                  <td key={j} className="px-4 py-2 border">{val}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex justify-end gap-4">
+        <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
+        <button onClick={onConfirm} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Submit</button>
+      </div>
+    </div>
+  );
+}
