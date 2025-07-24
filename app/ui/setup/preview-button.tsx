@@ -42,7 +42,7 @@ export function ItemPreviewForm({ formData, onCancel, onConfirm }: PreviewFormPr
 
 // 2. Location Preview Component
 interface PreviewLocationFormProps {
-  data: {
+  formData: {
     address: string;
     building: string;
     department: string;
@@ -54,16 +54,16 @@ interface PreviewLocationFormProps {
 }
 
 
-export function PreviewLocationForm({ data, onCancel, onConfirm }: PreviewLocationFormProps) {
+export function PreviewLocationForm({ formData, onCancel, onConfirm }: PreviewLocationFormProps) {
   return (
     <div className="bg-white p-6 rounded shadow space-y-4">
       <h2 className="text-xl font-bold">Preview Location</h2>
       <ul className="space-y-2 text-gray-700">
-        <li><strong>Address:</strong> {data.address}</li>
-        <li><strong>Building:</strong> {data.building}</li>
-        <li><strong>Department:</strong> {data.department}</li>
-        <li><strong>Room:</strong> {data.room}</li>
-        <li><strong>Shelf:</strong> {data.shelf}</li>
+        <li><strong>Address:</strong> {formData.address}</li>
+        <li><strong>Building:</strong> {formData.building}</li>
+        <li><strong>Department:</strong> {formData.department}</li>
+        <li><strong>Room:</strong> {formData.room}</li>
+        <li><strong>Shelf:</strong> {formData.shelf}</li>
       </ul>
       <div className="flex justify-end gap-4">
         <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
@@ -76,26 +76,26 @@ export function PreviewLocationForm({ data, onCancel, onConfirm }: PreviewLocati
 
 // Brand/Type Preview Component
 interface PreviewBrandFormProps {
-  data: {
-    brand: string;
-    types: string[];
+  formData: {
+    brandName: string;
+    typeNames: string[];
   };
   onCancel: () => void;
   onConfirm: () => void;
 }
 
 
-export function PreviewBrandForm({ data, onCancel, onConfirm }: PreviewBrandFormProps) {
+export function PreviewBrandForm({ formData, onCancel, onConfirm }: PreviewBrandFormProps) {
   return (
     <div className="bg-white p-6 rounded shadow space-y-4">
       <h2 className="text-xl font-bold">Preview Brand & Types</h2>
       <ul className="space-y-2 text-gray-700">
-        <li><strong>Brand:</strong> {data.brand}</li>
+        <li><strong>Brand:</strong> {formData.brandName}</li>
         <li>
           <strong>Selected Types:</strong>
           <ul className="list-disc list-inside mt-1 ml-2 space-y-1">
-            {data.types.length > 0 ? (
-              data.types.map((type, index) => <li key={index}>{type}</li>)
+            {formData.typeNames.length > 0 ? (
+              formData.typeNames.map((type, index) => <li key={index}>{type}</li>)
             ) : (
               <li>None selected</li>
             )}
@@ -115,7 +115,7 @@ export function PreviewBrandForm({ data, onCancel, onConfirm }: PreviewBrandForm
 
 // Type Preview Component
 interface PreviewTypeFormProps {
-  data: {
+  formData: {
     typeName: string;
   };
   onCancel: () => void;
@@ -123,12 +123,12 @@ interface PreviewTypeFormProps {
 }
 
 
-export function PreviewTypeForm({ data, onCancel, onConfirm }: PreviewTypeFormProps) {
+export function PreviewTypeForm({ formData, onCancel, onConfirm }: PreviewTypeFormProps) {
   return (
     <div className="bg-white p-6 rounded shadow space-y-4">
       <h2 className="text-xl font-bold">Preview Type</h2>
       <ul className="space-y-2 text-gray-700">
-        <li><strong>Type Name:</strong> {data.typeName}</li>
+        <li><strong>Type Name:</strong> {formData.typeName}</li>
       </ul>
       <div className="flex justify-end gap-4">
         <button onClick={onCancel} className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>

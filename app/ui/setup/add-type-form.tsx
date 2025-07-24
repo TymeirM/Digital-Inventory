@@ -1,13 +1,51 @@
-
+'use client'
 
 import { addType } from '@/app/lib/actions';
 import Link from 'next/link';
+import { PreviewTypeForm } from './preview-button';
+import { useState } from 'react';
 
 export default function AddTypeForm() {
+
+        const [formData, setFormData] = useState<any>(null);
+        const [showPreview, setShowPreview] = useState(false);
+      
+        function handlePreview(e: React.FormEvent<HTMLFormElement>) {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const form = Object.fromEntries(data.entries());
+          
+          setFormData(form);
+          setShowPreview(true);
+        }
+    
+        if (showPreview && formData) {
+    
+          
+          const previewFormData = {
+            typeName: formData.typeId
+          }
+          console.log("formData",previewFormData)
+          return (
+           
+            <PreviewTypeForm
+              formData={previewFormData}
+              onCancel={() => setShowPreview(false)}
+              onConfirm={async () => {
+                try {
+                  await addType(previewFormData);
+                  // Optionally redirect after successful submission
+                } catch (error) {
+                  console.error("Error submitting form:", error);
+                }
+              }}
+            />
+          );
+        }
  
   
     return (
-      <form action={addType}>
+      <form onSubmit={handlePreview}>
         <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
           {/* Type Field */}
           <div>
@@ -25,7 +63,6 @@ export default function AddTypeForm() {
           </div>
   
           
-  
           {/* Buttons */}
           <div className="mt-6 flex justify-end gap-4">
             <Link
