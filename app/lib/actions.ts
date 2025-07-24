@@ -114,7 +114,7 @@ export async function addType(formData: any)
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
-import { signIn } from '@/auth';
+import { signIn } from './auth';
 import { AuthError } from 'next-auth';
  
 // ...

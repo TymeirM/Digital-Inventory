@@ -22,8 +22,7 @@ export default function SearchWithFilter({filters }: {filters : any })
   {
     setSelected((prev) => {
       const newGroup = new Set(prev[group])
-        newGroup.has(value) ? newGroup.delete(value) : newGroup.add(value);
-        console.log({...prev,[group]: newGroup})
+      newGroup.has(value) ? newGroup.delete(value) : newGroup.add(value);
       return {...prev,[group]: newGroup};
     });
   }
@@ -53,6 +52,7 @@ export default function SearchWithFilter({filters }: {filters : any })
       replace(`${pathname}?${params.toString()}`);
     }
 
+    console.log(searchParams)
 
      return (
     <div className="relative w-full max-w-md mx-auto">
@@ -119,9 +119,7 @@ export default function SearchWithFilter({filters }: {filters : any })
           </div>
            <button
          className="bg-blue-600 text-white px-4 py-2 rounded mt-2"
-          onClick={() => {handleSearch(searchParams.get("query") || "");
-            setShowFilters(false);
-          }} // Pass the current search string
+          onClick={() => handleSearch(searchParams.get("query") || "")} // Pass the current search string
           >
             Apply Filters
           </button>

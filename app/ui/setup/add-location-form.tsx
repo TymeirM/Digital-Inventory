@@ -136,7 +136,7 @@ export default function AddLocationForm() {
         </Link>
         <button
           type="submit"
-          className="flex h-10 items-center rounded-lg bg-black px-6 text-sm font-medium text-white hover:bg-gray-800"
+          className="flex h-10 items-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
         >
           Submit
         </button>
