@@ -38,8 +38,8 @@ interface Props {
     if (showPreview && formData) {
 
       const previewFormData = {
-        brandName: JSON.parse(formData.typeId)[1],
-        typeName: JSON.parse(formData.brandId)[1],
+        brandName: JSON.parse(formData.brandId)[1],
+        typeName: JSON.parse(formData.typeId)[1],
         serialNumber: formData.serialNumber,
         assetTag: formData.assetTag,
         description: formData.description,
