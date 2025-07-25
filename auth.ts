@@ -21,7 +21,7 @@ export const { auth, signIn, signOut } = NextAuth({
         const user = userArray[0]
 
         if (!user) return null;
-        const passwordMatch = await bcrypt.compare(credentials.password, user.password)
+        const passwordMatch = await bcrypt.compare(credentials.password, user.password_hash)
         
         if (passwordMatch) return user
     
