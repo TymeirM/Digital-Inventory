@@ -1,9 +1,8 @@
-import LoginForm from '@/app/ui/login-form'; // Import the login form component
-import { Suspense } from 'react'; // Import Suspense for async loading
-import { lusitana } from '@/app/lib/fonts'; // Import custom font
+'use client';
 
-// Main login page component
-export default function LoginPage() {
+import Link from 'next/link';
+// Main launch page component
+export default function Page() {
   return (
    <main
   className="flex items-center justify-center h-screen w-screen bg-no-repeat bg-center"
@@ -15,15 +14,23 @@ export default function LoginPage() {
   <div className="w-full max-w-[400px] flex flex-col space-y-2.5 p-4">
     <div className="flex h-20 w-full items-end rounded-lg bg-blue-500 p-3 md:h-36">
       <div className="w-32 text-white md:w-36">
-        <h1 className={`text-2xl font-bold ${lusitana.className}`}>Login</h1>
-        <p className="text-sm text-white/80">
-          Please enter your credentials to access the dashboard.
-        </p>
+        <h1 className={`text-2xl font-bold `}>Launch Page</h1>
       </div>
     </div>
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+
+    <Link
+          href="/signup"
+          className="text-center rounded-md bg-green-500 py-2 text-white font-medium hover:bg-green-600"
+        >
+          Sign Up
+        </Link>
+
+        <Link
+          href="/login"
+          className="text-center rounded-md bg-blue-500 py-2 text-white font-medium hover:bg-blue-600"
+        >
+          Log In
+        </Link>
   </div>
 </main>
 

@@ -1,4 +1,4 @@
-import { auth0 } from "@/app/lib/auth0";
+
 import SearchWithFilter from "@/app/ui/search";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,7 +9,7 @@ export default async function LoginPage({searchParams}:{searchParams?: {query?: 
   const query = searchParams?.query || "";
   const items = await fetchItems({query})
   const filters = await fetchFilters();
-  const session = await auth0.getSession();
+ 
 
   // If user is logged in
 

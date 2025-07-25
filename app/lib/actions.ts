@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
 import sql from "mssql"
 import { getConnection } from "./db";
+import { signIn } from '../../auth';
+import { AuthError } from 'next-auth';
+import bcrypt from 'bcrypt';
+import { fetchUsersbyEmail } from "./data";
 
 const pool = await getConnection()
 
@@ -114,8 +118,32 @@ export async function addType(formData: any)
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
-import { signIn } from './auth';
-import { AuthError } from 'next-auth';
+
+export async function addUser(formData: FormData)
+{
+  const rawFormData = {
+    firstName: formData.get("firstName"),
+    lastName: formData.get("lastName"),
+    email: formData.get("email"),
+    password: formData.get("password").toString(),
+   
+  }
+
+  const existing = await fetchUsersbyEmail(rawFormData.email);
+    if (existing.length > 0) {
+      return 'User already exists';
+    }
+
+    const hashedPassword = await bcrypt.hash(rawFormData.password, 10);
+    await pool
+    .request()
+    .input("first_name", sql.VarChar, rawFormData.firstName)
+    .input("last_name", sql.VarChar, rawFormData.lastName)
+    .input("email", sql.VarChar, rawFormData.email)
+    .input("password", sql.VarChar, hashedPassword)
+    .query("INSERT INTO dbo.users (first_Name,last_Name,email,password) VALUES (@first_name, @last_name,@email,@password)");
+}
+
  
 // ...
  

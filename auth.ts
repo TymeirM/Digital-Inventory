@@ -1,0 +1,34 @@
+import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
+import { authConfig } from './auth.config';
+import type { User } from '@/app/lib/definitions';
+import bcrypt from 'bcrypt';
+import sql from 'mssql';
+import { fetchUsersbyEmail } from './app/lib/data';
+
+
+// Usage example in your authorize function:
+export const { auth, signIn, signOut } = NextAuth({
+  ...authConfig,
+  providers: [
+    Credentials({
+      async authorize(credentials) {
+        // Connect to MSSQL
+
+        // Query user by email
+        //const result = await db.query`SELECT * FROM Users WHERE email = ${credentials.email}`;
+        const userArray = await fetchUsersbyEmail(credentials.email)
+        const user = userArray[0]
+
+        if (!user) return null;
+        const passwordMatch = await bcrypt.compare(credentials.password, user.password)
+        
+        if (passwordMatch) return user
+    
+        console.log('Invalid credentials');
+        return null;
+
+      },
+    }),
+  ],
+});
