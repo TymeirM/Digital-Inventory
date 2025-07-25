@@ -140,8 +140,8 @@ export async function addUser(formData: FormData)
     .input("first_name", sql.VarChar, rawFormData.firstName)
     .input("last_name", sql.VarChar, rawFormData.lastName)
     .input("email", sql.VarChar, rawFormData.email)
-    .input("password", sql.VarChar, hashedPassword)
-    .query("INSERT INTO dbo.users (first_Name,last_Name,email,password) VALUES (@first_name, @last_name,@email,@password)");
+    .input("password_hash", sql.VarChar, hashedPassword)
+    .query("INSERT INTO dbo.users (first_Name,last_Name,email,password_hash) VALUES (@first_name, @last_name,@email,@password_hash)");
 }
 
  
@@ -152,6 +152,7 @@ export async function authenticate(
   formData: FormData,
 ) {
   try {
+
     await signIn('credentials', formData);
   } catch (error) {
     if (error instanceof AuthError) {
