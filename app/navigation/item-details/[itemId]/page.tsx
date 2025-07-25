@@ -1,4 +1,5 @@
 import { fetchItemById } from "@/app/lib/data";
+import EditFormToggle from "./Edit-Form-Toggle";
 
 interface PageProps {
   params: { itemId: any };
@@ -39,13 +40,8 @@ export default async function Page({ params }: PageProps) {
         <p><strong>Asset Tag:</strong> {item.asset_tag}</p>
       </div>
 
-      {/* Buttons */}
-      <div className="flex gap-3">
-        <button className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">Edit</button>
-        <button className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">Delete</button>
-        <button className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">Print</button>
-      </div>
+      {/* Edit Form Toggle */}
+      <EditFormToggle item={item} itemId={params.itemId} />
     </div>
   );
 }
-

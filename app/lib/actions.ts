@@ -137,3 +137,25 @@ export async function authenticate(
     throw error;
   }
 }
+export async function EditItemById(formData:any, itemId: number) {
+
+  console.log("forData inside action",formData)
+  console.log("forData serial_number inside action",formData.serialNumber)
+
+
+
+  await pool 
+  .request()
+ .input ("item_id", sql.Int, itemId)
+  //.input ("type_id", sql.Int, rawFormData.typeId)
+  //\.input ("brand_id", sql.Int, rawFormData.brandId) 
+  .input ("serial_number", sql.VarChar, formData.serialNumber)
+  .input ("asset_tag", sql.Int, formData.assetTag)
+  //.input ("user_id", sql.Int, rawFormData.userId)
+  //.input ("location_id", sql.Int, rawFormData.locationId)
+  .input ("description", sql.VarChar, formData.description)
+  .query("UPDATE dbo.items SET serial_number = @serial_number, asset_tag = @asset_tag, description = @description WHERE item_id = @item_id")
+
+  revalidatePath(`/navigation/item-details/${itemId}`);
+  redirect(`/navigation/item-details/${itemId}`)
+}
