@@ -26,7 +26,7 @@ export default function Page() {
         </Link>
 
         <Link
-          href="/login"
+          href="/Login"
           className="text-center rounded-md bg-blue-500 py-2 text-white font-medium hover:bg-blue-600"
         >
           Log In
