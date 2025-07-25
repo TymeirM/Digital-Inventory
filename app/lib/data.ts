@@ -38,6 +38,21 @@ export async function fetchUsers() {
   }
 }
 
+export async function fetchUsersbyEmail(email: any) {
+  try {
+     const pool = await getConnection();
+     const result = await pool.request()
+     .input("email",sql.VarChar,email)
+     .query(`select * from users
+            where email = @email`)
+ 
+     return result.recordset;
+   } catch (err) {
+     console.error('Error fetching users from DB', err);
+     throw new Error('Failed to fetch users by email from database')
+   }
+ }
+
 export async function fetchLocation() {
   try {
     const pool = await getConnection();
