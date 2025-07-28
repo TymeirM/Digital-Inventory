@@ -1,18 +1,27 @@
-export default function Page() {
+import { auth } from '@/auth';
+import {fetchItembyUserID, fetchUsersbyEmail} from '@/app/lib/data';
+import Link from '@/node_modules/next/link';
+
+
+export default async function Page() {
+  const session = await auth();
+
+  const userArray =  await fetchUsersbyEmail(session?.user?.email);
+  
+  const userId = userArray[0].user_id;
+  
+  const items = await fetchItembyUserID(userId);
+
+
   return (
     <main className="flex items-center justify-center min-h-screen">
       <div className="w-full max-w-md p-4">
         {/* Profile information */}
+        <h1>Welcome, {userArray[0].first_name ?? 'John'} {userArray[0].last_name ?? 'Doe'} </h1>
+            
         <div className = "w-96 h-64 rounded bg-gray-200 p-4 flex flex-col items-center justify-center">
           {/* Will Display email associated with the user */}
-          <p className="text-lg font-semibold">Email:</p> 
-         
-          {users.map((user, index) => (
-          <li key={index} className="bg-gray-100 p-2 rounded-md">
-            {user.email}
-          </li>
-          
-        ))}
+          <p className="text-lg font-semibold">Email: {session?.user?.email}</p>
         
         <div>
           <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
@@ -20,29 +29,18 @@ export default function Page() {
           </button>
         </div>
         </div>
-        <div className="rounded bg-gray-100 m-10 w-100 outline outline-1 outline-black" >
-            Place Holder
-            <div className="text-lg font-semibold w-96 h-64  flex flex-col items-center justify-center">
-            Example Description: 
-            {items.map((item, index) => (
-          <li key={index} className="bg-gray-100 p-2 rounded-md">
-            {item.user_id} - {item.description}
-          </li>
-          
-        ))}
-            </div> 
-            
-        </div>
-        <div className="rounded bg-gray-100 m-10 w-100 outline outline-1 outline-black">
-            Place Holder
-            <div className="text-lg font-semibold w-96 h-64  flex flex-col items-center justify-center">
-            Example Description 
-            </div>        </div>
-        <div className="rounded bg-gray-100 m-10 w-100 outline outline-1 outline-black">
-            Place Holder
-            <div className="text-lg font-semibold w-96 h-64  flex flex-col items-center justify-center">
-            Example Description 
-            </div>
+        <div className="rounded bg-gray-100 m-10 w-96 h-64">
+        <ul className="mt-4 space-y-4">
+          {items.map((item) => (
+            <li key={item.item_id} className="border p-4 rounded-md shadow">
+              <Link href = {`/navigation/item-details/${item.item_id}`}>
+                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+                <p><strong>SN: </strong>{item.serial_number}</p>
+                <p className="text-gray-500">{item.description}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
         </div>
       </div>
     </main>
