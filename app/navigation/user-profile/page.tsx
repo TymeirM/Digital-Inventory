@@ -1,5 +1,6 @@
 import { auth } from '@/auth';
 import {fetchItembyUserID, fetchUsersbyEmail} from '@/app/lib/data';
+import Link from '@/node_modules/next/link';
 
 
 export default async function Page() {
@@ -9,15 +10,14 @@ export default async function Page() {
   
   const userId = userArray[0].user_id;
   
-  const itemArray = await fetchItembyUserID(userId);
+  const items = await fetchItembyUserID(userId);
 
-  const item = itemArray[0];
 
   return (
     <main className="flex items-center justify-center min-h-screen">
       <div className="w-full max-w-md p-4">
         {/* Profile information */}
-        <h1>Welcome, {item.first_name ?? 'John'} {item.last_name ?? 'Doe'} </h1>
+        <h1>Welcome, {userArray[0].first_name ?? 'John'} {userArray[0].last_name ?? 'Doe'} </h1>
             
         <div className = "w-96 h-64 rounded bg-gray-200 p-4 flex flex-col items-center justify-center">
           {/* Will Display email associated with the user */}
@@ -30,27 +30,17 @@ export default async function Page() {
         </div>
         </div>
         <div className="rounded bg-gray-100 m-10 w-96 h-64">
-            {item.name}
-            <div className="text-lg font-semibold">
-            <div>
-            Item Details:
-            </div>
-      Serial Number: {item.serial_number} <br />
-      Description: {item.description} <br />
-      Asset Tag: {item.asset_tag}
-          
-            </div> 
-        </div>
-        <div className="rounded bg-gray-100 m-10 w-100">
-            Place Holder
-            <div className="text-lg font-semibold">
-            Example Description 
-            </div>        </div>
-        <div className="rounded bg-gray-100 m-10 w-100">
-            Place Holder
-            <div className="text-lg font-semibold">
-            Example Description 
-            </div>
+        <ul className="mt-4 space-y-4">
+          {items.map((item) => (
+            <li key={item.item_id} className="border p-4 rounded-md shadow">
+              <Link href = {`/navigation/item-details/${item.item_id}`}>
+                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+                <p><strong>SN: </strong>{item.serial_number}</p>
+                <p className="text-gray-500">{item.description}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
         </div>
       </div>
     </main>
