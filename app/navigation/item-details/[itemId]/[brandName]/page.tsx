@@ -1,0 +1,55 @@
+import { fetchBrands, fetchItemById, fetchLocation, fetchTypes, fetchUsers } from "@/app/lib/data";
+import EditFormToggle from "../../../ui/item-details/Edit-Form-Toggle";
+
+interface PageProps {
+  params: { itemId: any , brandName: string };
+ 
+}
+
+export default async function Page({ params }: PageProps) {
+  const itemArray = await fetchItemById(params.itemId);
+  const types = await fetchTypes()
+  const users = await fetchUsers()
+  const locations = await fetchLocation()
+  const item = itemArray[0];
+
+  const brands = await fetchBrands();
+  const brandName = decodeURIComponent(params.brandName);
+  const brand = brands.find((b) => b.name === brandName);
+
+  return (
+    <div key={item.item_id} className="max-w-5xl mx-auto p-6 bg-white rounded-md shadow space-y-6">
+      {/*Image + Title/Location/Description */}
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Image Placeholder */}
+        <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm">
+          Image Placeholder
+        </div>
+
+        {/* Info */}
+        <div className="flex flex-col justify-center text-gray-800 md:ml-6 space-y-2">
+          <h2 className="text-2xl font-semibold">
+            {item.name[0]}: {item.name[1]}
+          </h2>
+          <p><strong>Location:</strong> {item.address}, {item.building}, Room: {item.room}</p>
+          <p className="text-sm text-gray-600 italic">
+            Description: {item.description || "No description provided."}
+          </p>
+        </div>
+      </div>
+
+      {/* Item Box */}
+      <div className="bg-gray-50 p-4 rounded-md border text-gray-800 space-y-2">
+        <h3 className="text-lg font-semibold mb-2">About this Item</h3>
+        <p><strong>Type:</strong> {item.name[1]}</p>
+        <p><strong>Brand:</strong> {item.name[0]}</p>
+        <p><strong>Assigned To:</strong> {item.first_name} {item.last_name}</p>
+        <p><strong>Serial Number:</strong> {item.serial_number}</p>
+        <p><strong>Asset Tag:</strong> {item.asset_tag}</p>
+      </div>
+
+      {/* Edit Form Toggle */}
+      <EditFormToggle item={item} itemId={params.itemId} brand = {brand} types={types} users={users} locations={locations} />
+    </div>
+  );
+}

@@ -10,7 +10,10 @@ export default async function Page()
     
     
     return( <main>
-            <SelectBrandForm brands={brands} />
+            <SelectBrandForm
+  brands={brands}
+  onSelect={(brandName) => router.push(`/navigation/setup/add-item/${brandName}`)}
+/>
         </main>)
 
 
