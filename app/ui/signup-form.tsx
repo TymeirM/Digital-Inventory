@@ -66,7 +66,7 @@ export default function SignupForm() {
             <div className="relative">
               <input
                 id="name"
-                name="lastName"
+                name="lastName" 
                 type="text"
                 placeholder="Your Last name"
                 required

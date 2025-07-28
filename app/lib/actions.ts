@@ -8,7 +8,9 @@ import { signIn } from '../../auth';
 import { AuthError } from 'next-auth';
 import bcrypt from 'bcrypt';
 import { fetchUsersbyEmail } from "./data";
+ import { auth } from '@/auth';
 
+ 
 const pool = await getConnection()
 
 export async function addItem(formData: any)
@@ -187,4 +189,25 @@ export async function EditItemById(formData:any, itemId: number) {
 
   revalidatePath(`/navigation/item-details/${itemId}`);
   redirect(`/navigation/item-details/${itemId}`)
+}
+
+
+export async function change_password(formData: any)
+{
+  const session = await auth();
+  if (!session?.user?.email) throw new Error("Not authenticated");
+
+  const password = formData.get("password")?.toString();
+  if (!password || password.length < 6) throw new Error("Invalid password");
+
+  const hashed = await bcrypt.hash(password, 10);
+
+  const userArray = await fetchUsersbyEmail(session.user.email);
+   const userId = userArray[0].user_id;
+
+  await pool
+    .request()
+    .input("password_hash", sql.VarChar, hashed)
+    .input("user_id", sql.Int, userId)
+    .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }

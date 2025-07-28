@@ -18,19 +18,21 @@ export default async function Page() {
       <div className="w-full max-w-md p-4">
         {/* Profile information */}
         <h1>Welcome, {userArray[0].first_name ?? 'John'} {userArray[0].last_name ?? 'Doe'} </h1>
-            
+            <div className="flex flex-col items-center justify-center space-y-4">
         <div className = "w-96 h-64 rounded bg-gray-200 p-4 flex flex-col items-center justify-center">
           {/* Will Display email associated with the user */}
           <p className="text-lg font-semibold">Email: {session?.user?.email}</p>
         
         <div>
-          <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+          <Link href="/navigation/user-profile/Change-Password">
+          <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700">
             Change Password?
           </button>
+          </Link>
         </div>
         </div>
-        <div className="rounded bg-gray-100 m-10 w-96 h-64">
-        <ul className="mt-4 space-y-4">
+        
+        <ul className="w-full max-w-md p-4">
           {items.map((item) => (
             <li key={item.item_id} className="border p-4 rounded-md shadow">
               <Link href = {`/navigation/item-details/${item.item_id}`}>

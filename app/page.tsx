@@ -5,7 +5,7 @@ import Link from 'next/link';
 export default function Page() {
   return (
    <main
-  className="flex items-center justify-center h-screen w-screen bg-no-repeat bg-center"
+  className="main-with-overlay flex items-center justify-center h-screen w-screen bg-no-repeat bg-center"
   style={{
     backgroundImage: `url('/logo-pha.png')`,
     backgroundSize: '1000px',
@@ -26,7 +26,7 @@ export default function Page() {
         </Link>
 
         <Link
-          href="/login"
+          href="/Login"
           className="text-center rounded-md bg-blue-500 py-2 text-white font-medium hover:bg-blue-600"
         >
           Log In
