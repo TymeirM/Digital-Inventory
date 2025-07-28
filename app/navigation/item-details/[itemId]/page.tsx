@@ -1,5 +1,5 @@
 import { fetchItemById } from "@/app/lib/data";
-import EditFormToggle from "./Edit-Form-Toggle";
+import EditFormToggle from "../../../ui/item-details/Edit-Form-Toggle";
 
 interface PageProps {
   params: { itemId: any };
