@@ -2,14 +2,28 @@
 import { useState } from "react";
 import { EditItemById } from "@/app/lib/actions";
 
+import { useRouter } from 'next/navigation';
+
 interface Props {
    itemId: any;
    item: any;
+   brand: {brand_id: string; name: string}[];
+   types: {type_id: string; name: string}[];
+   users: { user_id: string; first_name: string, last_name: string}[];
+   locations: {
+      location_id: string;
+      address: string;
+      building: string;
+      department: string;
+      room: string;
+      shelf: string;
+    }[];
 }
 
-export default function EditFormToggle({ itemId, item }: Props) {
-  const [showForm, setShowForm] = useState(false);
+export default function EditFormToggle({ itemId, item, brand, types, users, locations }: Props) {
+const [showForm, setShowForm] = useState(true);
 const [formdata, setformdata] = useState<any>(null);
+const router = useRouter()
 
  const handleConfirm = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
@@ -26,6 +40,7 @@ const [formdata, setformdata] = useState<any>(null);
   } 
   const handleCancel = () => {
     setShowForm(false);
+    router.push(`/navigation/item-details/${itemId}`)
   };
 
   const handlePrint = () => {
@@ -63,36 +78,68 @@ const [formdata, setformdata] = useState<any>(null);
         >
           {/* Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700">Type</label>
-            <input
-              type="text"
-              name="type"
-              defaultValue={item.name[1]}
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
-            />
+            <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
+                Select Type
+              </label>
+              <select
+                id="type"
+                name="typeId"
+                defaultValue=""
+                className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                required
+              >
+                <option value="" disabled>
+                  Select Type
+                </option>
+                {types.map((type) => (
+                  <option value={JSON.stringify([type.type_id, type.name])}>
+                    {type.name}
+                  </option>
+                ))}
+              </select>
           </div>
 
           {/* Brand */}
           <div>
-            <label className="block text-sm font-medium text-gray-700">Brand</label>
-            <input
-              type="text"
-              name="brand"
-              defaultValue={item.name[0]}
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
-            />
+              <label htmlFor="brand" className="block text-sm font-medium text-gray-700 mb-2">
+                Selected Brand
+              </label>
+              <select
+                id="brand"
+                name="brandId"
+                value={brand.name}
+                className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
+                
+              >
+                <option value={JSON.stringify([brand.brand_id, brand.name])}>
+                {brand.name}
+                </option>
+              </select>
+            </div>
+
+          {/* Users */}
+          <div>
+            <label htmlFor="user" className="block text-sm font-medium text-gray-700 mb-2">
+                Select User
+              </label>
+              <select
+                id="user"
+                name="userId"
+                defaultValue=""
+                className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                required
+              >
+                <option value="" disabled>
+                  Select User
+                </option>
+                {users.map((user) => (
+                  <option value={JSON.stringify([user.user_id, user.first_name])}>
+                    {user.first_name} {user.last_name}
+                  </option>
+                ))}
+              </select>
           </div>
 
-          {/* Assigned To */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Assigned To</label>
-            <input
-              type="text"
-              name="assignedTo"
-              defaultValue={`${item.first_name} ${item.last_name}`}
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
-            />
-          </div>
 
           {/* Serial Number */}
           <div>
@@ -126,6 +173,27 @@ const [formdata, setformdata] = useState<any>(null);
               className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
             />
           </div>
+
+          {/* Location Field */}
+            <div>
+              <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+                Select Location
+              </label>
+              <select
+                id="location"
+                name="locationId"
+                defaultValue=""
+                className="block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
+              >
+                <option value="" disabled>Select Location</option>
+                  {locations.map((location) => (
+                <option value={JSON.stringify([location.location_id, location.address, location.building, location.department, location.room, location.shelf])}>
+                  {location.address}-{location.building}-{location.department}-{location.room}-{location.shelf}
+                </option>
+                ))}
+              </select>
+            </div>
+          
 
           {/* Confirm/Cancel Buttons */}
           <div className="flex gap-3">

@@ -1,17 +1,14 @@
-import SelectBrandForm from "@/app/ui/setup/select-brand-form";
-import { fetchBrands} from '@/app/lib/data'; 
+import SelectBrandAddItem from '@/app/ui/setup/select-brand-add-item'; 
 
+import { fetchBrands } from "@/app/lib/data";
 
-export default async function Page()
-{
-    
+export default async function Page() {
+  const brands = await fetchBrands();
 
-    const brands = await fetchBrands();
-    
-    
-    return( <main>
-            <SelectBrandForm brands={brands} />
-        </main>)
-
-
+  return (
+    <main>
+      <SelectBrandAddItem brands={brands}
+      />
+    </main>
+  );
 }

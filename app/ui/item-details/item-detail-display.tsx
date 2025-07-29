@@ -1,0 +1,77 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import SelectBrandItemDetails from "@/app/ui/item-details/select-brand-item-details";
+
+
+export default function ItemDetailDisplay({ item, brands }: { item: any, brands:{ brand_id: string; name: string }[] }) {
+
+    const [showBrandForm, setshowBrandForm] = useState(false);
+    const router = useRouter();
+
+    const handleSelectBrand = (brandName: string) => {
+    router.push(`/navigation/item-details/${item.item_id}/${brandName}`);
+  };
+    return (
+        <div key={item.item_id} className="max-w-5xl mx-auto p-6 bg-white rounded-md shadow space-y-6">
+        {/*Image + Title/Location/Description */}
+        <div className="flex flex-col md:flex-row gap-6">
+          {/* Image Placeholder */}
+          <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm">
+            Image Placeholder
+          </div>
+  
+          {/* Info */}
+          <div className="flex flex-col justify-center text-gray-800 md:ml-6 space-y-2">
+            <h2 className="text-2xl font-semibold">
+              {item.name[0]}: {item.name[1]}
+            </h2>
+            <p><strong>Location:</strong> {item.address}, {item.building}, Room: {item.room}</p>
+            <p className="text-sm text-gray-600 italic">
+              Description: {item.description || "No description provided."}
+            </p>
+          </div>
+        </div>
+  
+        {/* Item Box */}
+        <div className="bg-gray-50 p-4 rounded-md border text-gray-800 space-y-2">
+          <h3 className="text-lg font-semibold mb-2">About this Item</h3>
+          <p><strong>Type:</strong> {item.name[1]}</p>
+          <p><strong>Brand:</strong> {item.name[0]}</p>
+          <p><strong>Assigned To:</strong> {item.first_name} {item.last_name}</p>
+          <p><strong>Serial Number:</strong> {item.serial_number}</p>
+          <p><strong>Asset Tag:</strong> {item.asset_tag}</p>
+        </div>
+  
+       {/* Button Row */}
+      <div className="flex gap-3">
+        <button
+          onClick={() => setshowBrandForm(!showBrandForm)}
+          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+        >
+          Edit
+        </button>
+        <button
+          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+          onClick={() => console.log("Delete logic here")}
+        >
+          Delete
+        </button>
+        <button
+          onClick={() => window.print()}
+          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+        >
+          Print
+        </button>
+      </div>
+
+       {/* Conditional Edit Form */}
+       {showBrandForm &&   
+       <SelectBrandItemDetails brands={brands} itemId ={item.item_id}/>
+       
+       }
+       
+
+      </div>
+    );
+  }
