@@ -5,14 +5,9 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import Image from 'next/image';
 import { useState, useRef, useEffect } from 'react';
+import {auth} from "@/auth"
+import { fetchUsersbyEmail } from '@/app/lib/data';
 
-const setupLinks = [
-  { name: 'add item', href: '/navigation/setup/add-item' },
-  { name: 'add brand/type', href: '/navigation/setup/add-brand-type' },
-  { name: 'add type', href: '/navigation/setup/add-type' },
-  { name: 'add bulk', href: '/navigation/setup/add-bulk' },
-  { name: 'add location', href: '/navigation/setup/add-location' },
-];
 
 const links = [
   { name: 'Home', href: '/navigation/home' },
@@ -22,7 +17,29 @@ const links = [
   { name: 'Log', href: '/navigation/log' },
 ];
 
-export default function NavLinks() {
+export default function NavLinks({userpermission}:{userpermission:any}) {
+
+console.log(userpermission)
+  
+const setupLinks = userpermission === "Admin"
+  ? [
+      { name: 'add item', href: '/navigation/setup/add-item' },
+      { name: 'add brand/type', href: '/navigation/setup/add-brand-type' },
+      { name: 'add type', href: '/navigation/setup/add-type' },
+      { name: 'add bulk', href: '/navigation/setup/add-bulk' },
+      { name: 'add location', href: '/navigation/setup/add-location' },
+    ]
+  : [
+      { name: 'add item', href: '/navigation/setup/add-item' },
+    ];
+
+
+
+
+
+
+
+
   const pathname = usePathname();
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
