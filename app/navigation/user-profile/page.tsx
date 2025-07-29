@@ -34,7 +34,7 @@ export default async function Page() {
         
         <ul className="w-full max-w-md p-4">
           {items.map((item) => (
-            <li key={item.item_id} className="border p-4 rounded-md shadow">
+            <li key={item.item_id} className="border p-4 rounded-md shadow mb-4">
               <Link href = {`/navigation/item-details/${item.item_id}`}>
                 <p><strong>{item.name[0]} {item.name[1]}</strong></p>
                 <p><strong>SN: </strong>{item.serial_number}</p>
