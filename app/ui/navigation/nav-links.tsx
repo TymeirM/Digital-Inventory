@@ -10,6 +10,7 @@ import { fetchUsersbyEmail } from '@/app/lib/data';
 
 
 const links = [
+  
   { name: 'Home', href: '/navigation/home' },
   { name: 'Setup', href: '/navigation/setup' }, // dropdown
   { name: 'Report', href: '/navigation/report' },
@@ -20,24 +21,28 @@ const links = [
 export default function NavLinks({userpermission}:{userpermission:any}) {
 
 console.log(userpermission)
+
   
-const setupLinks = userpermission === "Admin"
-  ? [
-      { name: 'add item', href: '/navigation/setup/add-item' },
-      { name: 'add brand/type', href: '/navigation/setup/add-brand-type' },
-      { name: 'add type', href: '/navigation/setup/add-type' },
-      { name: 'add bulk', href: '/navigation/setup/add-bulk' },
-      { name: 'add location', href: '/navigation/setup/add-location' },
-    ]
-  : [
-      { name: 'add item', href: '/navigation/setup/add-item' },
-    ];
-
-
-
-
-
-
+const setupLinks =
+  userpermission === "Admin" && userpermission === "Read-Write"
+    ? [
+        { name: 'add item', href: '/navigation/setup/add-item' },
+        { name: 'add brand/type', href: '/navigation/setup/add-brand-type' },
+        { name: 'add type', href: '/navigation/setup/add-type' },
+        { name: 'add bulk', href: '/navigation/setup/add-bulk' },
+        { name: 'add location', href: '/navigation/setup/add-location' },
+      ]
+    : userpermission === "Read-Upload"
+    ? [
+        { name: 'add item', href: '/navigation/setup/add-item' },
+        { name: 'add bulk', href: '/navigation/setup/add-bulk' },
+        
+      ]
+    : userpermission === "Read"
+    ? []
+    : [
+        
+      ];
 
 
   const pathname = usePathname();
