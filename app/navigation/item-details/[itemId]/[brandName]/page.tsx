@@ -1,5 +1,5 @@
-import { fetchBrands, fetchItemById, fetchLocation, fetchTypes, fetchUsers } from "@/app/lib/data";
-import EditFormToggle from "../../../ui/item-details/Edit-Form-Toggle";
+import { fetchBrands, fetchItemById, fetchLocation, fetchTypebyBrand, fetchTypes, fetchUsers } from "@/app/lib/data";
+import EditFormToggle from "@/app/ui/item-details/Edit-Form-Toggle"
 
 interface PageProps {
   params: { itemId: any , brandName: string };
@@ -8,7 +8,6 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const itemArray = await fetchItemById(params.itemId);
-  const types = await fetchTypes()
   const users = await fetchUsers()
   const locations = await fetchLocation()
   const item = itemArray[0];
@@ -16,6 +15,8 @@ export default async function Page({ params }: PageProps) {
   const brands = await fetchBrands();
   const brandName = decodeURIComponent(params.brandName);
   const brand = brands.find((b) => b.name === brandName);
+
+  const types = await fetchTypebyBrand(brand.brand_id)
 
   return (
     <div key={item.item_id} className="max-w-5xl mx-auto p-6 bg-white rounded-md shadow space-y-6">

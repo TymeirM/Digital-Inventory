@@ -1,20 +1,13 @@
-import { fetchItemById } from "@/app/lib/data";
-import EditFormToggle from "./Edit-Form-Toggle";
+// app/navigation/item-details/[itemId]/page.tsx
+import { fetchBrands, fetchItemById } from "@/app/lib/data";
+import ItemDetailDisplay from "@/app/ui/item-details/item-detail-display";
 
-interface PageProps {
-  params: { itemId: any };
-}
+export default async function Page({ params }: { params: { itemId: any } }) {
+  const itemArray = await fetchItemById(params.itemId);
+  const item = itemArray[0]
+  const brands = await fetchBrands();
 
-export default async function Page()
-{
-    
-
-    const brands = await fetchBrands();
-    
-    
-    return( <main>
-            <SelectBrandForm brands={brands} />
-        </main>)
-
-
+  return (
+      <ItemDetailDisplay item={item} brands={brands}/>
+  );
 }

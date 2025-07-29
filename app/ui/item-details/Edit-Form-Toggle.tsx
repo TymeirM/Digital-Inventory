@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { EditItemById } from "@/app/lib/actions";
 
+import { useRouter } from 'next/navigation';
+
 interface Props {
    itemId: any;
    item: any;
@@ -19,8 +21,9 @@ interface Props {
 }
 
 export default function EditFormToggle({ itemId, item, brand, types, users, locations }: Props) {
-const [showForm, setShowForm] = useState(false);
+const [showForm, setShowForm] = useState(true);
 const [formdata, setformdata] = useState<any>(null);
+const router = useRouter()
 
  const handleConfirm = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
@@ -37,6 +40,7 @@ const [formdata, setformdata] = useState<any>(null);
   } 
   const handleCancel = () => {
     setShowForm(false);
+    router.push(`/navigation/item-details/${itemId}`)
   };
 
   const handlePrint = () => {

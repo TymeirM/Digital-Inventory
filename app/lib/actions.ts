@@ -175,14 +175,14 @@ export async function EditItemById(formData:any, itemId: number) {
 
 
   const rawFormData = {
-        typeId: formData.typeId,
-        brandId: formData.brandId,
-        serialNumber: formData.serialNumber,
-        assetTag: formData.assetTag,
-        userId: formData.userId,
-        locationId: formData.locationId,
-        description: formData.description,
-    }
+    typeId: JSON.parse(formData.typeId)[0],
+    brandId: JSON.parse(formData.brandId)[0],
+    serialNumber: formData.serialNumber,
+    assetTag: formData.assetTag,
+    userId: JSON.parse(formData.userId)[0],
+    locationId: JSON.parse(formData.locationId)[0],
+    description: formData.description,
+  };
 
   await pool 
   .request()
@@ -194,7 +194,7 @@ export async function EditItemById(formData:any, itemId: number) {
   .input ("user_id", sql.Int, rawFormData.userId)
   .input ("location_id", sql.Int, rawFormData.locationId)
   .input ("description", sql.VarChar, rawFormData.description)
-  .query("UPDATE dbo.items SET serial_number = @serial_number, asset_tag = @asset_tag, description = @description, location_id = @location_id, user_id = @user_id, type_id = @type_id, brand_id = @brand_id, WHERE item_id = @item_id")
+  .query("UPDATE dbo.items SET serial_number = @serial_number, asset_tag = @asset_tag, description = @description, location_id = @location_id, user_id = @user_id, type_id = @type_id, brand_id = @brand_id WHERE item_id = @item_id")
 
   revalidatePath(`/navigation/item-details/${itemId}`);
   redirect(`/navigation/item-details/${itemId}`)
