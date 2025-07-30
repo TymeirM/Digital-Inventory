@@ -6,10 +6,12 @@ import {deleteItemById} from "@/app/lib/actions";
 
 
 
-export default function ItemDetailDisplay({ item, brands }: { item: any, brands:{ brand_id: string; name: string }[] }) {
+export default function ItemDetailDisplay({ item, brands, userpermission }: { item: any, brands:{ brand_id: string; name: string }[], userpermission: any }) {
 
     const [showBrandForm, setshowBrandForm] = useState(false);
+    
     const router = useRouter();
+    const showButton = userpermission === "Admin" || userpermission === "Read-Write";
 
     const handleSelectBrand = (brandName: string) => {
     router.push(`/navigation/item-details/${item.item_id}/${brandName}`);
@@ -46,6 +48,7 @@ export default function ItemDetailDisplay({ item, brands }: { item: any, brands:
         </div>
   
        {/* Button Row */}
+       {showButton && 
       <div className="flex gap-3">
         <button
           onClick={() => setshowBrandForm(!showBrandForm)}
@@ -66,6 +69,7 @@ export default function ItemDetailDisplay({ item, brands }: { item: any, brands:
           Print
         </button>
       </div>
+}
 
        {/* Conditional Edit Form */}
        {showBrandForm &&   
