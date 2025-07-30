@@ -119,8 +119,10 @@ export default function SearchWithFilter({filters }: {filters : any })
           </div>
            <button
          className="bg-blue-600 text-white px-4 py-2 rounded mt-2"
-          onClick={() => handleSearch(searchParams.get("query") || "")} // Pass the current search string
-          >
+          onClick={() => {
+          setShowFilters((prev) => !prev);
+          handleSearch(searchParams.get("query") || "");
+              }}>
             Apply Filters
           </button>
         </div>
