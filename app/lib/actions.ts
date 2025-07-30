@@ -42,6 +42,7 @@ export async function addItem(formData: any)
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
+
 export async function addBrandType(formData: any)
 {
     console.log(formData)
@@ -50,10 +51,16 @@ export async function addBrandType(formData: any)
         //list of type ids from type checkbox
         selectedTypeIds: formData.typeIds
     }
-  
+    if (!rawFormData.brandName) {
+      return {"error": "Brand name is required."};
+    }
+    if (!rawFormData.selectedTypeIds || rawFormData.selectedTypeIds.length === 0) {
+      return {"error": "At least one type must be selected."};
+    }
 
     
     // Insert new brand and get new brand's id
+  try {
   const brandInsert = await pool
   .request()
   .input("name", sql.VarChar, rawFormData.brandName)
@@ -75,6 +82,15 @@ export async function addBrandType(formData: any)
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
+ } catch (err: any) {
+    // Unique constraint error handling (SQL Server)
+    if (err.message.includes("UNIQUE") || err.message.includes("duplicate key")) {
+      return { message: `Brand "${rawFormData.brandName}" already exists.` };
+    }
+
+    console.error("Unexpected error in addBrandType:", err);
+    return { message: 'Something went wrong. Please try again.' };
+  }
 }
 
 export async function addLocation(formData: any)
@@ -230,3 +246,4 @@ export async function deleteItemById(itemId: number) {
   revalidatePath("/navigation/home");
   redirect("/navigation/home");
 }
+

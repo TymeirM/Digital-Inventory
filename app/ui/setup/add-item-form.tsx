@@ -68,7 +68,7 @@ interface Props {
     return (
         <form onSubmit={handlePreview}>
           {/* Page Title */}
-          <h1 className="text-xl font-bold mb-4 text-gray-800 cursor-pointer hover:underline"
+          <h1 className="mb-4 inline-flex items-center rounded-md bg-gray-100 px-5 py-3 text-base font-semibold text-gray-700 shadow-sm hover:bg-gray-200 transition"
           onClick={() => router.push("/navigation/setup/add-item")}>
             Add Item
           </h1>
@@ -83,7 +83,7 @@ interface Props {
               <select
                 id="brand"
                 name="brandId"
-                value={brand.name}
+                defaultValue={JSON.stringify([brand.brand_id, brand.name])}
                 className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
                 
               >
@@ -109,7 +109,7 @@ interface Props {
                   Select Type
                 </option>
                 {types.map((type) => (
-                  <option value={JSON.stringify([type.type_id, type.name])}>
+                  <option key={type.type_id} value={JSON.stringify([type.type_id, type.name])}>
                     {type.name}
                   </option>
                 ))}
@@ -173,7 +173,7 @@ interface Props {
               >
                 <option value="" disabled>Select User</option>
                 {users.map((user) => (
-                  <option value={JSON.stringify([user.user_id, user.first_name, user.last_name])}>
+                  <option key={user.user_id} value={JSON.stringify([user.user_id, user.first_name, user.last_name])}>
                     {user.first_name} {user.last_name}
                   </option>
                 ))}
@@ -193,10 +193,17 @@ interface Props {
               >
                 <option value="" disabled>Select Location</option>
                   {locations.map((location) => (
-                <option value={JSON.stringify([location.location_id, location.address, location.building, location.department, location.room, location.shelf])}>
-                  {location.address}-{location.building}-{location.department}-{location.room}-{location.shelf}
-                </option>
-                ))}
+  <option key={location.location_id} value={JSON.stringify([
+    location.location_id,
+    location.address,
+    location.building,
+    location.department,
+    location.room,
+    location.shelf
+  ])}>
+    {location.address}-{location.building}-{location.department}-{location.room}-{location.shelf}
+  </option>
+))}
               </select>
             </div>
           </div>

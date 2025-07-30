@@ -1,5 +1,5 @@
-'use client';
-
+'use client'
+import { useActionState } from 'react'
 import { addBrandType } from '@/app/lib/actions';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -8,64 +8,65 @@ import { PreviewBrandForm } from './preview-button';
 
 interface FormProps {
   types: TypeField[];
-
 }
-
 
 export default function AddBrandTypeForm({ types }: FormProps) {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]); 
   const [formData, setFormData] = useState<any>(null);
-      const [showPreview, setShowPreview] = useState(false);
-    
-      function handlePreview(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
+  const [showPreview, setShowPreview] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-        const form = {
-        brandName: data.get("brandName") as string,
-        typeNames: data.getAll("typeNames") as string[], // ✅ get all selected types
-      };
+  function handlePreview(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
 
-      console.log("Form data:", form); // Debug
-        
-        
-        setFormData(form);
-        setShowPreview(true);
-      }
-  
-      if (showPreview && formData) {
-  
-        
-        const previewFormData = {
-          brandName: formData.brandName,
-          typeNames: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[1])
-        }
+    const form = {
+      brandName: data.get("brandName") as string,
+      typeNames: data.getAll("typeNames") as string[],
+    };
 
-        const actionFormData = {
-          brandName: formData.brandName,
-          typeIds: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[0])
-        }
+    setFormData(form);
+    setShowPreview(true);
+  }
 
-         console.log(previewFormData)
-  
-        return (
-         
-          <PreviewBrandForm
-            formData={previewFormData}
-            onCancel={() => setShowPreview(false)}
-            onConfirm={async () => {
-              try {
-                await addBrandType(actionFormData);
-                // Optionally redirect after successful submission
-              } catch (error) {
-                console.error("Error submitting form:", error);
-              }
-            }}
-          />
-        );
-      }
-  
-  
+  if (showPreview && formData) {
+    const previewFormData = {
+      brandName: formData.brandName,
+      typeNames: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[1])
+    };
+
+    const actionFormData = {
+      brandName: formData.brandName,
+      typeIds: formData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[0])
+    };
+
+    return (
+      <PreviewBrandForm
+        formData={previewFormData}
+        onCancel={() => setShowPreview(false)}
+        onConfirm={async () => {
+          try {
+            const result = await addBrandType(actionFormData);
+
+            if (result?.message) {
+              setErrorMessage(result.message);
+              setShowPreview(false);
+              return;
+            }
+
+            setErrorMessage('');
+            window.location.href = "/navigation/home";
+
+          } catch (error) {
+            console.error("Unexpected error:", error);
+            setErrorMessage("Something went wrong. Please try again.");
+            setShowPreview(false);
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <form onSubmit={handlePreview}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
@@ -88,7 +89,6 @@ export default function AddBrandTypeForm({ types }: FormProps) {
         <div>
           <label className="block text-sm font-medium mb-2">Select Types</label>
           <div className="grid grid-cols-1 gap-2">
-            
             {types.map((type) => (
               <label key={type.type_id} className="flex items-center space-x-2 text-sm">
                 <input
