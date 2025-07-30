@@ -8,11 +8,12 @@ import { PreviewBrandForm } from './preview-button';
 
 interface FormProps {
   types: TypeField[];
+  userId: any
 
 }
 
 
-export default function AddBrandTypeForm({ types }: FormProps) {
+export default function AddBrandTypeForm({ types, userId }: FormProps) {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]); 
   const [formData, setFormData] = useState<any>(null);
       const [showPreview, setShowPreview] = useState(false);
@@ -55,7 +56,7 @@ export default function AddBrandTypeForm({ types }: FormProps) {
             onCancel={() => setShowPreview(false)}
             onConfirm={async () => {
               try {
-                await addBrandType(actionFormData);
+                await addBrandType(actionFormData,userId);
                 // Optionally redirect after successful submission
               } catch (error) {
                 console.error("Error submitting form:", error);

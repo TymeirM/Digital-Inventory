@@ -13,9 +13,9 @@ import { fetchUsersbyEmail } from "./data";
  
 const pool = await getConnection()
 
-export async function addItem(formData: any)
+export async function addItem(formData: any, userId: any)
 {
-    console.log(formData)
+   
     const rawFormData = {
         brandId: JSON.parse(formData.brandId)[0],
         typeId: JSON.parse(formData.typeId)[0],
@@ -26,9 +26,15 @@ export async function addItem(formData: any)
         locationId: JSON.parse(formData.locationId)[0],
         
     }
-    
-// Insert new item
-    await pool
+
+
+// Insert the new item and return its ID
+  const insertItemQuery = `
+    INSERT INTO dbo.items (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description)
+    OUTPUT INSERTED.item_id
+    VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)
+  `;
+    const insertResult = await pool
         .request()
         .input("type_id", sql.Int, rawFormData.typeId)
         .input("brand_id", sql.Int, rawFormData.brandId)
@@ -37,12 +43,37 @@ export async function addItem(formData: any)
         .input("user_id", sql.Int, rawFormData.userId)
         .input("location_id", sql.Int, rawFormData.locationId)
         .input("description", sql.Text, rawFormData.description)
-        .query("INSERT INTO dbo.items (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description) VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)");
+        .query(insertItemQuery);
+
+    const newItemId = insertResult .recordset[0].item_id
+
+    //Log the creation in log table
+  const logDetails = JSON.stringify({
+    type_id: rawFormData.typeId,
+    brand_id: rawFormData.brandId,
+    serial_number: rawFormData.serialNumber,
+    asset_tag: rawFormData.assetTag,
+    user_id: rawFormData.userId,
+    location_id: rawFormData.locationId,
+    description: rawFormData.description,
+  });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("action", sql.VarChar, "CREATE Item")
+    .input("target_category", sql.VarChar, "Item")
+    .input("target_id", sql.Int, newItemId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")
 }
-export async function addBrandType(formData: any)
+export async function addBrandType(formData: any, userId: any)
 {
     console.log(formData)
     const rawFormData = {
@@ -72,6 +103,25 @@ export async function addBrandType(formData: any)
         .input("type_id",sql.Int, typeId)
         .query("insert into dbo.brand_type (brand_id, type_id) values(@brand_id,@type_id)")
     }
+
+    //Log the creation in log table
+  const logDetails = JSON.stringify({
+    type_ids: rawFormData.selectedTypeIds,
+    brand_id: brandId,
+    brandName: rawFormData.brandName,
+  });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("action", sql.VarChar, "CREATE brand/type")
+    .input("target_category", sql.VarChar, "brand/type")
+    .input("target_id", sql.Int, brandId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
 
     revalidatePath("/navigation/home");
     redirect("/navigation/home")

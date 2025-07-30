@@ -17,10 +17,11 @@ interface Props {
       department: string;
       room: string;
       shelf: string;
-    }[];
+    }[],
+    userId : any;
   }
 
-  export default function AddItemForm({ brand, types, users, locations }: Props) {
+  export default function AddItemForm({ brand, types, users, locations,userId }: Props) {
     const [formData, setFormData] = useState<any>(null);
     const [showPreview, setShowPreview] = useState(false);
   const router = useRouter();
@@ -55,7 +56,7 @@ interface Props {
           onCancel={() => setShowPreview(false)}
           onConfirm={async () => {
             try {
-              await addItem(formData);
+              await addItem(formData,userId);
               // Optionally redirect after successful submission
             } catch (error) {
               console.error("Error submitting form:", error);
