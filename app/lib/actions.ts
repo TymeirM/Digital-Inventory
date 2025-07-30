@@ -220,3 +220,13 @@ export async function change_password(formData: any)
     .input("user_id", sql.Int, userId)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }
+
+export async function deleteItemById(itemId: number) {
+  await pool
+    .request()
+    .input("item_id", sql.Int, itemId)
+    .query("DELETE FROM dbo.items WHERE item_id = @item_id");
+
+  revalidatePath("/navigation/home");
+  redirect("/navigation/home");
+}

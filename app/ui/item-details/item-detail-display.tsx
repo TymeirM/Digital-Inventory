@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import SelectBrandItemDetails from "@/app/ui/item-details/select-brand-item-details";
+import {deleteItemById} from "@/app/lib/actions"; 
+
 
 
 export default function ItemDetailDisplay({ item, brands }: { item: any, brands:{ brand_id: string; name: string }[] }) {
@@ -53,7 +55,7 @@ export default function ItemDetailDisplay({ item, brands }: { item: any, brands:
         </button>
         <button
           className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
-          onClick={() => console.log("Delete logic here")}
+          onClick={() => deleteItemById(item.item_id)}
         >
           Delete
         </button>
@@ -75,3 +77,4 @@ export default function ItemDetailDisplay({ item, brands }: { item: any, brands:
       </div>
     );
   }
+
