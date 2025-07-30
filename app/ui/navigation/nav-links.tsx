@@ -24,7 +24,7 @@ console.log(userpermission)
 
   
 const setupLinks =
-  userpermission === "Admin" && userpermission === "Read-Write"
+  userpermission === "Admin" || userpermission === "Read-Write"
     ? [
         { name: 'add item', href: '/navigation/setup/add-item' },
         { name: 'add brand/type', href: '/navigation/setup/add-brand-type' },
