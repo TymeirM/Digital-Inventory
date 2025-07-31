@@ -507,7 +507,6 @@ export async function addItemImage(itemId: number,userId: any, imageName: any) {
 export async function EditBrandById(formData:any, userId: any) {
 
   
-console.log("formdata in action:",formData)
 // 1. Validate input
 const rawFormData = {
   brandId: formData.brandId,
@@ -525,7 +524,8 @@ if (!rawFormData.typeNames || rawFormData.typeNames.length === 0) {
 
 // 2. Fetch current types for logging old values
 const oldTypeResult = await fetchTypebyBrand(rawFormData.brandId);
-const oldType = oldTypeResult[0]; // For logging/audit
+
+const oldTypeNames = oldTypeResult.map((row: any) => row.name);
 
 // 3. Remove all existing type mappings for this brand
 await pool
@@ -543,31 +543,33 @@ for (const typeId of rawFormData.typeIds) {
       "INSERT INTO dbo.brand_type (brand_id, type_id) VALUES (@brand_id, @type_id)"
     );
 }
-    const oldtypeNames = oldType.map((row) => row.name);
+    //const oldtypeNames = oldType.map((row) => row.name);
 
-  /*
+  
   //log changes
-  const oldValuesReadable = [
-    ["Brand", rawFormData.brandName],
-    ["Types", oldtypeNames]
-  ];
+    // 6. Determine changes
+    const oldValues = {
+      Brand: rawFormData.brandName, // Brand name usually doesn't change in this function
+      Types: oldTypeNames.join(", "),
+    };
   
-  const newValuesReadable = [
-    ["Brand: ", rawFormData.brandName],
-    ["Types", rawFormData.typeNames],
-  ];
+    const newValues = {
+      Brand: rawFormData.brandName,
+      Types: rawFormData.typeNames.join(", "),
+    };
   
-  // Convert arrays to objects for easier comparison
-  const oldValues = Object.fromEntries(oldValuesReadable);
-  const newValues = Object.fromEntries(newValuesReadable);
   
-  // Determine which fields changed
+
+  
+  // Find changed fields
   const changedFields: string[] = [];
   Object.keys(newValues).forEach((field) => {
     if (oldValues[field] !== newValues[field]) {
       changedFields.push(field);
     }
   });
+
+  // 7. Insert log into DB
   
   const logDetails = JSON.stringify({
     //changed_fields: changedFields,
@@ -578,14 +580,14 @@ for (const typeId of rawFormData.typeIds) {
     .request()
     .input("user_id", sql.Int, userId) // logged-in user who performed the action
     .input("action", sql.VarChar, "EDIT")
-    .input("target_category", sql.VarChar, "item")
+    .input("target_category", sql.VarChar, "Brand/Type")
     .input("target_id", sql.Int, rawFormData.brandId)
     .input("details", sql.NVarChar(sql.MAX), logDetails)
     .query(`
       INSERT INTO log (user_id, action, target_category, target_id, details)
       VALUES (@user_id, @action, @target_category, @target_id, @details)
     `);
-  */
+  
   revalidatePath("/navigation/home");
   redirect("/navigation/home");
 }

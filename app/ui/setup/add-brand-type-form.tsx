@@ -18,7 +18,6 @@
   export default function AddBrandTypeForm({ types, brands, userId }: FormProps) {
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]); 
     const [formData, setFormData] = useState<any>(null);
-    const [formEditData, setFormEditData] = useState<any>(null);
     const [showPreview, setShowPreview] = useState(false);
     const [showEditForm, setShowEditForm] = useState(false);
     const [showForm, setShowForm] = useState(true);
@@ -32,21 +31,13 @@
         brandName: data.get("brandName") as string,
         typeNames: data.getAll("typeNames") as string[],
       };
-
-      setFormEditData(form);
-      
-      
-
-     const [brandId, brandName] = JSON.parse(formEditData.brandName);
-
       const editFormData = {
-        brandId,
-        brandName,
-        typeIds: formEditData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[0]),
-        typeNames: formEditData.typeNames.map((typeStr: string) => JSON.parse(typeStr)[1])
+        brandId: JSON.parse(form.brandName)[0],
+        brandName: JSON.parse(form.brandName)[1],
+        typeIds: form.typeNames.map((typeStr: string) => JSON.parse(typeStr)[0]),
+        typeNames: form.typeNames.map((typeStr: string) => JSON.parse(typeStr)[1])
       };
 
-      
 
       await EditBrandById(editFormData,userId);
     };
