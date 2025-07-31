@@ -1,6 +1,8 @@
 import AddItemForm from "@/app/ui/setup/add-item-form";
-import { fetchBrands, fetchTypebyBrand, fetchUsers, fetchLocation } from "@/app/lib/data";
+import { fetchBrands, fetchTypebyBrand, fetchUsers, fetchLocation,fetchUsersbyEmail } from "@/app/lib/data";
+import { auth } from '@/auth';
 import Link from "next/link"; 
+
 
 interface PageProps {
   params: { brandName: string };
@@ -31,9 +33,15 @@ export default async function AddItemWithBrand({ params }: PageProps) {
   const users = await fetchUsers();
   const locations = await fetchLocation();
 
+   const session = await auth();
+  
+    const userArray =  await fetchUsersbyEmail(session?.user?.email);
+    
+    const userId = userArray[0].user_id;
+
   return (
     <div className="p-4">
-      <AddItemForm brand={brand} types={types} users={users} locations={locations} />
+      <AddItemForm brand={brand} types={types} users={users} locations={locations} userId={userId} />
     </div>
   );
 }

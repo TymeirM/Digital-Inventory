@@ -268,6 +268,28 @@ export async function fetchItembyUserID(user_id: number)
 
 }
 
+export async function fetchLog() {
+  const pool = await getConnection();
+  const result = await pool.request().query(`
+    SELECT TOP 100
+      l.log_id,
+      l.user_id,
+      u.first_name,
+      u.last_name,
+      l.action,
+      l.target_category,
+      l.target_id,
+      l.details,
+      l.created_at
+    FROM [log] AS l
+    LEFT JOIN [users] AS u 
+      ON l.user_id = u.user_id
+    ORDER BY l.created_at DESC;
+  `);
+  return result.recordset;
+  }
+
+  
 /*export async function change_password(password_: number)
 {  try {
     

@@ -13,9 +13,10 @@ export default async function Page({ params }: { params: { itemId: any } }) {
   const userArray =  await fetchUsersbyEmail(session?.user?.email);
 
   const userpermission = userArray[0].permissions
+  const userId = userArray[0].user_id
     
 
   return (
-      <ItemDetailDisplay item={item} brands={brands} userpermission={userpermission}/>
+      <ItemDetailDisplay item={item} brands={brands} userpermission={userpermission} userId={userId}/>
   );
 }
