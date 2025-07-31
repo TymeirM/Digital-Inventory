@@ -26,7 +26,7 @@ const handleExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         <p className="text-center text-sm font-medium text-gray-800">
           Please download and use this template when importing via Excel.{' '}
           <a
-            href="/pha_digital_inventory3.xlsx"
+            href="/pha_digital_inventoryItemDetailPage.xlsx"
             download
             className="text-blue-600 hover:underline"
           >
@@ -38,7 +38,7 @@ const handleExcelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
       <div className="flex justify-center gap-4 mb-6">
         {/* Download Template Button */}
         <a
-          href="/pha_digital_inventory3.xlsx"
+          href="/pha_digital_inventoryItemDetailPage.xlsx"
           download
           className="flex items-center justify-center rounded-lg bg-black px-6 py-2 text-sm font-medium text-white hover:bg-gray-800"
         >
