@@ -1,6 +1,6 @@
 import SearchWithFilter from "@/app/ui/search";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
-import SearchResultsWithReport from "@/app/ui/report/search-results-with-report"; // <-- new component
+import SearchResultsWithReport from "@/app/ui/report/search-results-with-report";
 
 export default async function ReportPage({ searchParams }: { searchParams?: { query?: string } }) {
   const query = searchParams?.query || "";
@@ -10,6 +10,9 @@ export default async function ReportPage({ searchParams }: { searchParams?: { qu
   return (
     <div className="flex justify-center items-center w-full">
       <div className="w-full max-w-md">
+        {/* Title */}
+        <h1 className="text-xl font-semibold text-gray-800 mb-2">Search Report</h1>
+
         <SearchWithFilter filters={filters} />
 
         {query === "" ? (
@@ -25,3 +28,4 @@ export default async function ReportPage({ searchParams }: { searchParams?: { qu
     </div>
   );
 }
+
