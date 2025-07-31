@@ -204,6 +204,7 @@ export async function fetchItemById(itemId: number)
               items.serial_number,
               items.description,
               items.asset_tag,
+              items.Image,
               brand.name,
               Type.name,
               location.address,
