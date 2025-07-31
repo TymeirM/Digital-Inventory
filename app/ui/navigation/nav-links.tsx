@@ -20,8 +20,6 @@ const links = [
 
 export default function NavLinks({userpermission}:{userpermission:any}) {
 
-console.log(userpermission)
-
   
 const setupLinks =
   userpermission === "Admin" || userpermission === "Read-Write"

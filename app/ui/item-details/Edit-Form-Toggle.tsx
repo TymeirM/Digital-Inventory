@@ -34,7 +34,6 @@ const router = useRouter()
   setShowForm(true);
   setformdata(form); // this is fine for UI
 
-  console.log("Form Data:", form, "Item ID:", itemId);
   await EditItemById(form, itemId,userId); // use `form` directly here 
 };
   if (showForm && formdata) { console.log("FormData is available,", formdata);
