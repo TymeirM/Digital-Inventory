@@ -9,21 +9,43 @@ import {deleteItemById} from "@/app/lib/actions";
 export default function ItemDetailDisplay({ item, brands, userpermission }: { item: any, brands:{ brand_id: string; name: string }[], userpermission: any }) {
 
     const [showBrandForm, setshowBrandForm] = useState(false);
-    
+    const [PreviewURL, setPreviewURL] = useState<string | null>(null);
     const router = useRouter();
     const showButton = userpermission === "Admin" || userpermission === "Read-Write";
-
-    const handleSelectBrand = (brandName: string) => {
+   const handleSelectBrand = (brandName: string) => {
     router.push(`/navigation/item-details/${item.item_id}/${brandName}`);
   };
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+      if (file) {
+    const reader = new FileReader();
+    reader.onloadend = () => setPreviewURL(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+};
     return (
         <div key={item.item_id} className="max-w-5xl mx-auto p-6 bg-white rounded-md shadow space-y-6">
         {/*Image + Title/Location/Description */}
         <div className="flex flex-col md:flex-row gap-6">
           {/* Image Placeholder */}
-          <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm">
-            Image Placeholder
-          </div>
+          <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm relative overflow-hidden">
+  {PreviewURL ? (
+    <img
+      src={PreviewURL}
+      alt="Uploaded Preview"
+      className="w-full h-full object-cover rounded-md"
+    />
+  ) : (
+    "Click here to upload an image"
+  )}
+  <input
+    type="file"
+    accept="image/*"
+    onChange={handleImageChange}
+    className="absolute inset-0 opacity-0 cursor-pointer"
+  />
+</div>
+
   
           {/* Info */}
           <div className="flex flex-col justify-center text-gray-800 md:ml-6 space-y-2">
@@ -82,3 +104,5 @@ export default function ItemDetailDisplay({ item, brands, userpermission }: { it
     );
   }
 
+
+  
