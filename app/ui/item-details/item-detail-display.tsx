@@ -71,7 +71,7 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
   
        {/* Button Row */}
        {showButton && 
-      <div className="flex gap-3">
+      <div className="flex gap-3 print-hidden">
         <button
           onClick={() => setshowBrandForm(!showBrandForm)}
           className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
