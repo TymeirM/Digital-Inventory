@@ -6,7 +6,7 @@ import {deleteItemById} from "@/app/lib/actions";
 
 
 
-export default function ItemDetailDisplay({ item, brands, userpermission }: { item: any, brands:{ brand_id: string; name: string }[], userpermission: any }) {
+export default function ItemDetailDisplay({ item, brands, userpermission, userId }: { item: any, brands:{ brand_id: string; name: string }[], userpermission: any, userId: any }) {
 
     const [showBrandForm, setshowBrandForm] = useState(false);
     
@@ -58,7 +58,7 @@ export default function ItemDetailDisplay({ item, brands, userpermission }: { it
         </button>
         <button
           className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
-          onClick={() => deleteItemById(item.item_id)}
+          onClick={() => deleteItemById(item.item_id,userId)}
         >
           Delete
         </button>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { PreviewTypeForm } from './preview-button';
 import { useState } from 'react';
 
-export default function AddTypeForm() {
+export default function AddTypeForm({userId}: {userId: any}) {
 
         const [formData, setFormData] = useState<any>(null);
         const [showPreview, setShowPreview] = useState(false);
@@ -33,7 +33,7 @@ export default function AddTypeForm() {
               onCancel={() => setShowPreview(false)}
               onConfirm={async () => {
                 try {
-                  await addType(previewFormData);
+                  await addType(previewFormData,userId);
                   // Optionally redirect after successful submission
                 } catch (error) {
                   console.error("Error submitting form:", error);

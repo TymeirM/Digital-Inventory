@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {addLocation} from '@/app/lib/actions';
 import {PreviewLocationForm}  from './preview-button';
 
-export default function AddLocationForm() {
+export default function AddLocationForm({userId}: {userId: any}) {
   const [formData, setFormData] = useState<any>(null);
           const [showPreview, setShowPreview] = useState(false);
         
@@ -36,7 +36,7 @@ export default function AddLocationForm() {
                 onCancel={() => setShowPreview(false)}
                 onConfirm={async () => {
                   try {
-                    await addLocation(previewFormData);
+                    await addLocation(previewFormData,userId);
                     // Optionally redirect after successful submission
                   } catch (error) {
                     console.error("Error submitting form:", error);

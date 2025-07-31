@@ -2,7 +2,7 @@ import { fetchLog } from "@/app/lib/data";
 
 export default async function ActivityLogPage() {
   const logs = await fetchLog();
-  console.log(logs)
+
   
   return (
     <div className="max-w-6xl mx-auto p-6 bg-white text-gray-800">
@@ -40,12 +40,18 @@ export default async function ActivityLogPage() {
                   {log.target_category} 
                 </td>
                 <td className="px-4 py-2 text-gray-600">
-                  {typeof details === "object"
-                    ? Object.entries(details)
-                        .map(([k, v]) => `${k}: ${v}`)
-                        .join(", ")
-                    : details}
-                </td>
+                {typeof details === "object"
+                  ? Object.entries(details)
+                      .map(([k, v]) => {
+                        if (typeof v === "object") {
+                          // pretty print nested objects
+                          return `${k}: ${JSON.stringify(v)}`;
+                        }
+                        return `${k}: ${v}`;
+                      })
+                      .join(", ")
+                  : details}
+              </td>
               </tr>
             );
           })}

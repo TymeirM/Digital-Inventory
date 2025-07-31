@@ -18,9 +18,10 @@ interface Props {
       room: string;
       shelf: string;
     }[];
+    userId: any
 }
 
-export default function EditFormToggle({ itemId, item, brand, types, users, locations }: Props) {
+export default function EditFormToggle({ itemId, item, brand, types, users, locations, userId }: Props) {
 const [showForm, setShowForm] = useState(true);
 const [formdata, setformdata] = useState<any>(null);
 const router = useRouter()
@@ -34,7 +35,7 @@ const router = useRouter()
   setformdata(form); // this is fine for UI
 
   console.log("Form Data:", form, "Item ID:", itemId);
-  await EditItemById(form, itemId); // use `form` directly here 
+  await EditItemById(form, itemId,userId); // use `form` directly here 
 };
   if (showForm && formdata) { console.log("FormData is available,", formdata);
   } 
@@ -76,6 +77,25 @@ const router = useRouter()
           onSubmit={handleConfirm}
           className="bg-gray-100 p-4 rounded-md shadow space-y-4"
         >
+
+          {/* Brand */}
+          <div>
+              <label htmlFor="brand" className="block text-sm font-medium text-gray-700 mb-2">
+                Selected Brand
+              </label>
+              <select
+                id="brand"
+                name="brandId"
+                value={brand.name}
+                className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
+                
+              >
+                <option value={JSON.stringify([brand.brand_id, brand.name])}>
+                {brand.name}
+                </option>
+              </select>
+            </div>
+            
           {/* Type */}
           <div>
             <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
@@ -98,24 +118,6 @@ const router = useRouter()
                 ))}
               </select>
           </div>
-
-          {/* Brand */}
-          <div>
-              <label htmlFor="brand" className="block text-sm font-medium text-gray-700 mb-2">
-                Selected Brand
-              </label>
-              <select
-                id="brand"
-                name="brandId"
-                value={brand.name}
-                className="pointer-events-none block w-full rounded-md border border-gray-300 py-2 px-3 text-sm shadow-sm text-gray-800"
-                
-              >
-                <option value={JSON.stringify([brand.brand_id, brand.name])}>
-                {brand.name}
-                </option>
-              </select>
-            </div>
 
           {/* Users */}
           <div>
