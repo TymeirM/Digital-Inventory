@@ -420,6 +420,20 @@ export async function change_password(formData: any)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }
 
+export async function change_perms(userId: number, newPermission: string) {
+  try {
+    await pool
+      .request()
+      .input("permissions", sql.VarChar, newPermission)
+      .input("user_id", sql.Int, userId)
+      .query("UPDATE dbo.users SET permissions = @permissions WHERE user_id = @user_id");
+  } catch (error) {
+    console.error("Error updating permissions:", error);
+    throw error;
+  }
+}
+
+
 export async function deleteItemById(itemId: number,userId: any) {
 
     //fetch current item to log delete values
@@ -459,3 +473,4 @@ export async function deleteItemById(itemId: number,userId: any) {
   revalidatePath("/navigation/home");
   redirect("/navigation/home");
 }
+

@@ -1,7 +1,7 @@
 import { auth } from '@/auth';
 import {fetchItembyUserID, fetchUsersbyEmail} from '@/app/lib/data';
 import Link from '@/node_modules/next/link';
-
+import AdminButton from '@/app/ui/User-Profile/Show-Admin-Buttons';
 
 export default async function Page() {
   const session = await auth();
@@ -11,6 +11,8 @@ export default async function Page() {
   const userId = userArray[0].user_id;
   
   const items = await fetchItembyUserID(userId);
+  
+  const userpermissions = userArray[0].permissions;
 
 
   return (
@@ -32,17 +34,24 @@ export default async function Page() {
         </div>
         </div>
         
-        <ul className="w-full max-w-md p-4">
-          {items.map((item) => (
-            <li key={item.item_id} className="border p-4 rounded-md shadow mb-4">
-              <Link href = {`/navigation/item-details/${item.item_id}`}>
-                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
-                <p><strong>SN: </strong>{item.serial_number}</p>
-                <p className="text-gray-500">{item.description}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+<AdminButton userpermission={userpermissions} items={items} users={userArray} />
+
+        {/* Conditional rendering based on user permissions */}
+        {(userpermissions === 'Read' || userpermissions === 'Read-Upload') ? (
+  <ul className="w-full max-w-md p-4">
+    {items.map((item) => (
+      <li key={item.item_id} className="border p-4 rounded-md shadow mb-4">
+        <Link href={`/navigation/item-details/${item.item_id}`}>
+          <p><strong>{item.name[0]} {item.name[1]}</strong></p>
+          <p><strong>SN: </strong>{item.serial_number}</p>
+          <p className="text-gray-500">{item.description}</p>
+        </Link>
+      </li>
+    ))}
+  </ul>
+) : null}
+
+
         </div>
       </div>
     </main>
