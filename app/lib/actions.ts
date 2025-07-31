@@ -7,7 +7,7 @@ import { getConnection } from "./db";
 import { signIn } from '../../auth';
 import { AuthError } from 'next-auth';
 import bcrypt from 'bcrypt';
-import { fetchUsersbyEmail, fetchItemById } from "./data";
+import { fetchUsersbyEmail, fetchItemById, fetchTypebyBrand } from "./data";
  import { auth } from '@/auth';
 
  
@@ -80,7 +80,7 @@ export async function addItem(formData: any, userId: number) {
 
 export async function addBrandType(formData: any, userId: any)
 {
-    console.log(formData)
+    
     const rawFormData = {
         brandName: formData.brandName,
         //list of type ids from type checkbox
@@ -488,5 +488,91 @@ export async function addItemImage(itemId: number,userId: any, imageName: any) {
     `);
 
  
+}
+
+export async function EditBrandById(formData:any, userId: any) {
+
+  
+console.log("formdata in action:",formData)
+// 1. Validate input
+const rawFormData = {
+  brandId: formData.brandId,
+  brandName: formData.brandName,
+  typeIds: formData.typeIds,
+  typeNames: formData.typeNames
+};
+
+if (!rawFormData.brandName) {
+  return { error: "Brand name is required." };
+}
+if (!rawFormData.typeNames || rawFormData.typeNames.length === 0) {
+  return { error: "At least one type must be selected." };
+}
+
+// 2. Fetch current types for logging old values
+const oldTypeResult = await fetchTypebyBrand(rawFormData.brandId);
+const oldType = oldTypeResult[0]; // For logging/audit
+
+// 3. Remove all existing type mappings for this brand
+await pool
+  .request()
+  .input("brand_id", sql.Int, rawFormData.brandId)
+  .query("DELETE FROM dbo.brand_type WHERE brand_id = @brand_id");
+
+// 4. Insert new type mappings
+for (const typeId of rawFormData.typeIds) {
+  await pool
+    .request()
+    .input("brand_id", sql.Int, rawFormData.brandId)
+    .input("type_id", sql.Int, typeId)
+    .query(
+      "INSERT INTO dbo.brand_type (brand_id, type_id) VALUES (@brand_id, @type_id)"
+    );
+}
+    const oldtypeNames = oldType.map((row) => row.name);
+
+  /*
+  //log changes
+  const oldValuesReadable = [
+    ["Brand", rawFormData.brandName],
+    ["Types", oldtypeNames]
+  ];
+  
+  const newValuesReadable = [
+    ["Brand: ", rawFormData.brandName],
+    ["Types", rawFormData.typeNames],
+  ];
+  
+  // Convert arrays to objects for easier comparison
+  const oldValues = Object.fromEntries(oldValuesReadable);
+  const newValues = Object.fromEntries(newValuesReadable);
+  
+  // Determine which fields changed
+  const changedFields: string[] = [];
+  Object.keys(newValues).forEach((field) => {
+    if (oldValues[field] !== newValues[field]) {
+      changedFields.push(field);
+    }
+  });
+  
+  const logDetails = JSON.stringify({
+    //changed_fields: changedFields,
+    old_values: oldValues,
+    new_values: newValues
+  });
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("action", sql.VarChar, "EDIT")
+    .input("target_category", sql.VarChar, "item")
+    .input("target_id", sql.Int, rawFormData.brandId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
+  */
+  revalidatePath("/navigation/home");
+  redirect("/navigation/home");
 }
 
