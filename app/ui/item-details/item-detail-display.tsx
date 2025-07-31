@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import SelectBrandItemDetails from "@/app/ui/item-details/select-brand-item-details";
-import {deleteItemById} from "@/app/lib/actions"; 
+import {addItemImage, deleteItemById} from "@/app/lib/actions"; 
 
 
 
 export default function ItemDetailDisplay({ item, brands, userpermission, userId }: { item: any, brands:{ brand_id: string; name: string }[], userpermission: any, userId: any }) {
+
 
     const [showBrandForm, setshowBrandForm] = useState(false);
     const [PreviewURL, setPreviewURL] = useState<string | null>(null);
@@ -15,12 +16,14 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
    const handleSelectBrand = (brandName: string) => {
     router.push(`/navigation/item-details/${item.item_id}/${brandName}`);
   };
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
       if (file) {
     const reader = new FileReader();
     reader.onloadend = () => setPreviewURL(reader.result as string);
     reader.readAsDataURL(file);
+  
+    await addItemImage(item.item_id,userId,file.name)
   }
 };
     return (
@@ -29,15 +32,15 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
         <div className="flex flex-col md:flex-row gap-6">
           {/* Image Placeholder */}
           <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm relative overflow-hidden">
-  {PreviewURL ? (
-    <img
-      src={PreviewURL}
-      alt="Uploaded Preview"
-      className="w-full h-full object-cover rounded-md"
-    />
-  ) : (
-    "Click here to upload an image"
-  )}
+  {PreviewURL || item.Image ? (
+  <img
+    src={item.Image ? `/uploads/${item.Image}` : PreviewURL}
+    alt={item.Image || "Item Image"}
+    className="w-32 h-32 object-cover"
+  />
+) : (
+  "Click here to upload an image"
+)}
   <input
     type="file"
     accept="image/*"
