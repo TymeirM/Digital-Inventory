@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import {fetchItembyUserID, fetchUsersbyEmail} from '@/app/lib/data';
+import {fetchItembyUserID, fetchUsers, fetchUsersbyEmail} from '@/app/lib/data';
 import Link from '@/node_modules/next/link';
 import AdminButton from '@/app/ui/User-Profile/Show-Admin-Buttons';
 
@@ -7,6 +7,8 @@ export default async function Page() {
   const session = await auth();
 
   const userArray =  await fetchUsersbyEmail(session?.user?.email);
+
+  const users = await fetchUsers()
   
   const userId = userArray[0].user_id;
   
@@ -34,7 +36,7 @@ export default async function Page() {
         </div>
         </div>
         
-<AdminButton userpermission={userpermissions} items={items} users={userArray} />
+<AdminButton userpermission={userpermissions} items={items} users={users} />
 
         {/* Conditional rendering based on user permissions */}
         {(userpermissions === 'Read' || userpermissions === 'Read-Upload') ? (
