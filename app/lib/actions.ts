@@ -459,3 +459,34 @@ export async function deleteItemById(itemId: number,userId: any) {
   revalidatePath("/navigation/home");
   redirect("/navigation/home");
 }
+
+
+export async function addItemImage(itemId: number,userId: any, imageName: any) {
+
+    
+  await pool
+    .request()
+    .input("item_id", sql.Int, itemId)
+    .input("Image", sql.VarChar, imageName)
+    .query("update dbo.items set Image =@Image  WHERE item_id = @item_id");
+
+     // Log with human-readable names instead of IDs
+  const logDetails = JSON.stringify({
+    Image: imageName
+  });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) 
+    .input("action", sql.VarChar, "ADD")
+    .input("target_category", sql.VarChar, "Image")
+    .input("target_id", sql.Int, itemId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
+
+ 
+}
+
