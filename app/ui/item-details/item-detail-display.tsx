@@ -35,10 +35,10 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
           <div className="w-60 h-44 border border-gray-300 rounded-md flex items-center justify-center text-gray-400 text-sm relative overflow-hidden">
   {PreviewURL || item.Image ? (
   <img
-    src={item.Image ? `/uploads/${item.Image}` : PreviewURL}
-    alt={item.Image || "Item Image"}
-    className="w-32 h-32 object-cover"
-  />
+  src={item.Image ? `/uploads/${item.Image}` : PreviewURL || undefined}
+  alt={item.Image || "Item Image"}
+  className="w-32 h-32 object-cover"
+/>
 ) : (
   "Click here to upload an image"
 )}

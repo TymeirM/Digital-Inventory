@@ -265,7 +265,9 @@ export function BulkPreviewForm({ rows, onCancel, onConfirm }: BulkPreviewFormPr
               {rows.map((row, i) => (
                 <tr key={i}>
                   {Object.values(row).map((val, j) => (
-                    <td key={j} className="px-4 py-2 border">{val}</td>
+                    <td key={j} className="px-4 py-2 border">
+                      {typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val)}
+                    </td>
                   ))}
                 </tr>
               ))}

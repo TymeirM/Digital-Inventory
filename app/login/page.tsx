@@ -1,5 +1,5 @@
 // Main login page component
-
+import { Suspense } from 'react';
 import LoginForm from '@/app/ui/login-form'; // Import the login form component
 export default function LoginPage() {
     return (
@@ -16,7 +16,9 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
-        <LoginForm />
+        <Suspense fallback={<div>Loading...</div>}>
+      <LoginForm />
+    </Suspense>
     </div>
   </main>
   

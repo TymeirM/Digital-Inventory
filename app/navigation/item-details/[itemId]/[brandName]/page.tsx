@@ -4,19 +4,21 @@ import { auth } from '@/auth';
 
 
 interface PageProps {
-  params: { itemId: any , brandName: string };
+  params: Promise<{ itemId: number; brandName: string }>;
  
 }
 
 export default async function Page({ params }: PageProps) {
-  const itemArray = await fetchItemById(params.itemId);
+  const { itemId, brandName } = await params;
+
+  const itemArray = await fetchItemById(itemId);
   const users = await fetchUsers()
   const locations = await fetchLocation()
   const item = itemArray[0];
 
   const brands = await fetchBrands();
-  const brandName = decodeURIComponent(params.brandName);
-  const brand = brands.find((b) => b.name === brandName);
+  const decodedbrandName = decodeURIComponent(brandName);
+  const brand = brands.find((b) => b.name === decodedbrandName);
 
   const types = await fetchTypebyBrand(brand.brand_id)
 
@@ -59,7 +61,7 @@ export default async function Page({ params }: PageProps) {
       </div>
 
       {/* Edit Form Toggle */}
-      <EditFormToggle item={item} itemId={params.itemId} brand = {brand} types={types} users={users} locations={locations} userId={userId} />
+      <EditFormToggle item={item} itemId={itemId} brand = {brand} types={types} users={users} locations={locations} userId={userId} />
     </div>
   );
 }

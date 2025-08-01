@@ -1,6 +1,9 @@
 import React from 'react';
 import clsx from 'clsx';
-export function Button(props) {
+
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
+
+export function Button(props: ButtonProps) {
   return (
     <button
       {...props}

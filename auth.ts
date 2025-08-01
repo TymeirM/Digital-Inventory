@@ -1,7 +1,6 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import { authConfig } from './auth.config';
-import type { User } from '@/app/lib/definitions';
 import bcrypt from 'bcrypt';
 import sql from 'mssql';
 import { fetchUsersbyEmail } from './app/lib/data';
@@ -21,7 +20,13 @@ export const { auth, signIn, signOut } = NextAuth({
         const user = userArray[0]
 
         if (!user) return null;
-        const passwordMatch = await bcrypt.compare(credentials.password, user.password_hash)
+
+        if (typeof credentials?.password !== 'string') {
+          return null;
+          }
+
+    const passwordMatch = await bcrypt.compare(credentials.password, user.password_hash);
+       
         
         if (passwordMatch) return user
     

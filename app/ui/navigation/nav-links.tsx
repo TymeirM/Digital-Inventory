@@ -86,7 +86,7 @@ const setupLinks =
                   'flex h-[48px] grow items-center justify-center bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3',
                   {
                     'bg-sky-100 text-blue-600':
-                      pathname.startsWith('/navigation/setup') || showDropdown,
+                      pathname?.startsWith('/navigation/setup') || showDropdown,
                   }
                 )}
               >

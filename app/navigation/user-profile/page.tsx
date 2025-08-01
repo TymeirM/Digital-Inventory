@@ -2,7 +2,7 @@ import { auth } from '@/auth';
 import {fetchItembyUserID , fetchUsers ,fetchUsersbyEmail,
 } from '@/app/lib/data';
 import Link from 'next/link';
-import AdminButton from '@/app/ui/User-Profile/Show-Admin-Buttons';
+import AdminButton from '@/app/ui/user-profile/Show-Admin-Buttons';
 
 export default async function Page() {
   const session = await auth();

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 interface Props {
    itemId: any;
    item: any;
-   brand: {brand_id: string; name: string}[];
+   brand: {brand_id: string; name: string};
    types: {type_id: string; name: string}[];
    users: { user_id: string; first_name: string, last_name: string}[];
    locations: {

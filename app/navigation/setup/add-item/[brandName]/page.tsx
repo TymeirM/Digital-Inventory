@@ -5,18 +5,22 @@ import Link from "next/link";
 
 
 interface PageProps {
-  params: { brandName: string };
+  params: Promise<{brandName: string }>;
+ 
 }
 
 export default async function AddItemWithBrand({ params }: PageProps) {
+
+  const { brandName } = await params;
+
   const brands = await fetchBrands();
-  const brandName = decodeURIComponent(params.brandName);
-  const brand = brands.find((b) => b.name === brandName);
+  const decodebrandName = decodeURIComponent(brandName);
+  const brand = brands.find((b) => b.name === decodebrandName);
 
   if (!brand) {
     return (
       <div className="p-6 text-center text-grey-400 text-lg font-semibold">
-         Brand "{brandName}" does not exist.
+         Brand "{decodebrandName}" does not exist.
         <div className="mt-6">
           <Link
             href="/navigation/setup/add-item"

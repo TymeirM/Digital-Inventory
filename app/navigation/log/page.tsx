@@ -40,13 +40,13 @@ export default async function ActivityLogPage() {
                   {log.target_category} 
                 </td>
                 <td className="px-4 py-2 text-gray-600">
-                {typeof details === "object"
-                  ? Object.entries(details).map(([k, v]) => (
-                      <div key={k}>
-                        {k}: {typeof v === "object" ? JSON.stringify(v) : v}
-                      </div>
-                    ))
-                  : details}
+                {typeof details === "object" && details !== null
+                    ? Object.entries(details).map(([k, v]) => (
+                        <div key={k}>
+                          {k}: {v && typeof v === "object" ? JSON.stringify(v) : String(v)}
+                        </div>
+                      ))
+                    : String(details)}
               </td>
               </tr>
             );

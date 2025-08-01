@@ -7,7 +7,7 @@ export const authConfig = {
   // Custom sign-in page route
   pages: {
     signIn: '/login',
-    signUp: '/signup',
+    //signUp: '/signup',
   },
   // Callback functions for authentication events
   callbacks: {

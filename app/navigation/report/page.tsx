@@ -2,8 +2,15 @@ import SearchWithFilter from "@/app/ui/search";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
 import SearchResultsWithReport from "@/app/ui/report/search-results-with-report";
 
-export default async function ReportPage({ searchParams }: { searchParams?: { query?: string } }) {
-  const query = searchParams?.query || "";
+interface PageProps {
+  searchParams?: Promise<{ query?: string }>
+}
+
+
+
+export default async function ReportPage({ searchParams }: PageProps) {
+  const params = searchParams ? await searchParams : {};
+  const query = params.query || "";
   const items = await fetchItems({ query });
   const filters = await fetchFilters();
 
