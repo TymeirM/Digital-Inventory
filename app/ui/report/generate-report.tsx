@@ -64,11 +64,13 @@ export default function Report({ items }: { items: Item[] }) {
           >
             Print Report
           </button>
-          <button
-            className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+          <a
+            href="/Pha_report_page.xlsx"
+            download
+            className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 flex items-center justify-center"
           >
             Export to Excel
-          </button>
+          </a>
         </div>
       </div>
 
@@ -123,4 +125,5 @@ function ReportTable({ title, data }: { title: string; data: Record<string, numb
     </div>
   );
 }
+
 
