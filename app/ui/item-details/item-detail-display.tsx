@@ -10,6 +10,7 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
 
 
     const [showBrandForm, setshowBrandForm] = useState(false);
+    const [showDeletePrint, setshowDeletePrint] = useState(true);
     const [PreviewURL, setPreviewURL] = useState<string | null>(null);
     const router = useRouter();
     const showButton = userpermission === "Admin" || userpermission === "Read-Write";
@@ -76,24 +77,30 @@ export default function ItemDetailDisplay({ item, brands, userpermission, userId
        {showButton && 
       <div className="flex gap-3 print-hidden">
         <button
-          onClick={() => setshowBrandForm(!showBrandForm)}
+          onClick={() =>{ setshowBrandForm(!showBrandForm)
+            setshowDeletePrint(!showDeletePrint)
+          }}
           className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
         >
           Edit
         </button>
-        <button
-          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
-          onClick={() => deleteItemById(item.item_id,userId)}
-        >
-          Delete
-        </button>
-        <button
-          onClick={() => window.print()}
-          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
-        >
-          Print
-        </button>
+        {showDeletePrint && 
+        <div className="flex gap-3 print-hidden">
+            <button
+              className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+              onClick={() => deleteItemById(item.item_id,userId)}
+            >
+              Delete
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+            >
+              Print
+            </button>
       </div>
+        }
+        </div>
 }
 
        {/* Conditional Edit Form */}

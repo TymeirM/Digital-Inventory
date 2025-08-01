@@ -23,6 +23,7 @@ interface Props {
 
 export default function EditFormToggle({ itemId, item, brand, types, users, locations, userId }: Props) {
 const [showForm, setShowForm] = useState(true);
+const [showbuttons, setShowButtons] = useState(false);
 const [formdata, setformdata] = useState<any>(null);
 const router = useRouter()
 
@@ -55,22 +56,28 @@ const router = useRouter()
     <div className="space-y-4">
       <div className="flex gap-3">
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {setShowForm(!showForm)
+                          setShowButtons(!showbuttons)}
+          }
           className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
         >
           Edit
         </button>
-        <button className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">
-          Delete
-        </button>
-        <button
-          onClick={handlePrint}
-          className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
-        >
-          Print
-        </button>
+      {showbuttons && (
+        <div className="flex gap-3">
+          <button className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm">
+            Delete
+          </button>
+          <button
+            onClick={handlePrint}
+            className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
+          >
+            Print
+          </button>
       </div>
-
+        )}
+        </div>
+        
       {showForm && (
         <form
           onSubmit={handleConfirm}
