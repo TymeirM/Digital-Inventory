@@ -17,7 +17,6 @@ interface Item {
 }
 
 export default function Report({ items }: { items: Item[] }) {
-  // 🔹 Compute counts
   const { brandCounts, typeCounts, locationCounts, userCounts } = useMemo(() => {
     const brandMap: Record<string, number> = {};
     const typeMap: Record<string, number> = {};
@@ -31,7 +30,7 @@ export default function Report({ items }: { items: Item[] }) {
       const user = item.first_name && item.last_name
         ? `${item.first_name} ${item.last_name}`
         : 'Unassigned';
-    
+
       brandMap[brand] = (brandMap[brand] || 0) + 1;
       typeMap[type] = (typeMap[type] || 0) + 1;
       locationMap[location] = (locationMap[location] || 0) + 1;
@@ -57,14 +56,20 @@ export default function Report({ items }: { items: Item[] }) {
           <p className="text-sm text-gray-600">
             Generated on {new Date().toLocaleString()}
           </p>
-          
         </div>
-        <button
-          onClick={printReport}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 print:hidden"
-        >
-          Print Report
-        </button>
+        <div className="flex gap-2 print:hidden">
+          <button
+            onClick={printReport}
+            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          >
+            Print Report
+          </button>
+          <button
+            className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+          >
+            Export to Excel
+          </button>
+        </div>
       </div>
 
       {/* Summary */}
@@ -118,3 +123,4 @@ function ReportTable({ title, data }: { title: string; data: Record<string, numb
     </div>
   );
 }
+
