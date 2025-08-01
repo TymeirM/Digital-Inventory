@@ -5,70 +5,76 @@ import Image from "next/image";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
 import { signOut } from '@/auth';
 
-export default async function HomePage({searchParams}:{searchParams?: {query?: string}}){
-    
+export default async function HomePage({ searchParams }: { searchParams?: { query?: string } }) {
   const query = searchParams?.query || "";
-  const items = await fetchItems({query})
+  const items = await fetchItems({ query });
   const filters = await fetchFilters();
- 
-
-  // If user is logged in
 
   return (
-    <div className="flex flex-col items-center mt-4 md:mt-8">
-  <Link href="/navigation/home" className="mb-2">
-    <Image
-      src="/pha-home-icon.png"
-      width={200}
-      height={200}
-      alt="icon"
-      className="mx-auto"
-    />
-  </Link>
+    <div className="relative flex flex-col items-center min-h-screen px-4 pt-6 md:pt-10">
+      {/* Sign Out */}
+      <form
+      action={async () => {
+    
+    'use server';
+    await signOut({ redirectTo: '/' });
+  }
+}
+  className="absolute top-4 right-4"
+>
+  <button className="text-sm font-semibold px-3 py-1 rounded-md bg-white border border-gray-300 text-red-600 hover:bg-red-600 hover:text-white transition-all">
+    Sign Out
+  </button>
+</form>
 
-  <div className="w-full max-w-md">
-    <SearchWithFilter filters={filters}/>
-    {query === "" ? (
-        <p className="mt-6 text-center text-gray-500"></p>
-      ) : items.length === 0 ? (
-        <p className="mt-6 text-center text-gray-500">No items found for "{query}".</p>
-      ) : (
-        <ul className="mt-4 space-y-4">
-          {items.map((item) => (
-            <li key={item.item_id} className="border p-4 rounded-md shadow">
-              <Link href = {`/navigation/item-details/${item.item_id}`}>
-                <p><strong>{item.name[0]} {item.name[1]}</strong></p>
-                <p><strong>SN: </strong>{item.serial_number}</p>
-                <p className="text-gray-500">{item.description}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-  </div>
 
-  <form
-          action={async () => {
-            'use server';
-            await signOut({ redirectTo: '/' });
-          }}
-        >
-          <button className="flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-red-500 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3">
-            <div className="hidden md:block">Sign Out</div>
-          </button>
-        </form>
-</div>
+      {/* Logo / Home link */}
+      <Link href="/navigation/home" className="mb-4">
+        <Image
+          src="/pha-home-icon.png"
+          width={180}
+          height={180}
+          alt="PHA Home Icon"
+          className="mx-auto"
+        />
+      </Link>
 
+      {/* Search Bar */}
+      <div className="w-full max-w-md">
+        <SearchWithFilter filters={filters} />
+
+        {/* Results section */}
+        {query === "" ? (
+          <p className="mt-6 text-center text-gray-500"></p>
+        ) : items.length === 0 ? (
+          <p className="mt-6 text-center text-gray-500">
+            No items found for "<span className="font-medium">{query}</span>".
+          </p>
+        ) : (
+          <ul className="mt-6 space-y-4">
+            {items.map((item) => (
+              <li
+                key={item.item_id}
+                className="border border-gray-200 p-4 rounded-md shadow hover:shadow-md transition"
+              >
+                <Link href={`/navigation/item-details/${item.item_id}`}>
+                  <p className="text-lg font-semibold text-blue-700">
+                    {item.name[0]} {item.name[1]}
+                  </p>
+                  <p className="text-sm text-gray-700">
+                    <strong>SN:</strong> {item.serial_number}
+                  </p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {item.description}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
 
 
-/*
-<h1 className="text-2xl font-bold mb-4">
-        Welcome, {session.user.name}!
-      </h1>
-      <a href="/auth/logout">
-        <button className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">
-          Log out
-        </button>
-*/
