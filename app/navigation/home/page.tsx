@@ -5,7 +5,14 @@ import Image from "next/image";
 import { fetchItems, fetchFilters } from "@/app/lib/data";
 import { signOut } from '@/auth';
 
-export default async function HomePage({ searchParams }: { searchParams?: { query?: string } }) {
+interface HomePageProps {
+  searchParams?: { query?: string }
+}
+
+
+export default async function HomePage({ searchParams }: HomePageProps)
+{
+    
   const query = searchParams?.query || "";
   const items = await fetchItems({ query });
   const filters = await fetchFilters();
