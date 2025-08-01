@@ -25,7 +25,7 @@ export default function AdminButton({ userpermission, items, users }: { userperm
                 }}
             className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
           >
-            View Items
+            View Your Items
           </button>
           <button
             className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm"
@@ -34,7 +34,7 @@ export default function AdminButton({ userpermission, items, users }: { userperm
                 setshowItems(false);
                 }}
           >
-            View Users
+            View All Users
           </button>
         </div>
       )}
