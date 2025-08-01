@@ -11,7 +11,7 @@ export default async function ReportPage({ searchParams }: { searchParams?: { qu
     <div className="flex justify-center items-center w-full">
       <div className="w-full max-w-md">
         {/* Title */}
-        <h1 className="text-xl font-semibold text-gray-800 mb-2">Search Report</h1>
+        <h1 className="text-xl font-semibold text-gray-800 mb-2"> Report</h1>
 
         <SearchWithFilter filters={filters} />
 
