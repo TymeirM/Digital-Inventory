@@ -41,15 +41,11 @@ export default async function ActivityLogPage() {
                 </td>
                 <td className="px-4 py-2 text-gray-600">
                 {typeof details === "object"
-                  ? Object.entries(details)
-                      .map(([k, v]) => {
-                        if (typeof v === "object") {
-                          // pretty print nested objects
-                          return `${k}: ${JSON.stringify(v)}`;
-                        }
-                        return `${k}: ${v}`;
-                      })
-                      .join(", ")
+                  ? Object.entries(details).map(([k, v]) => (
+                      <div key={k}>
+                        {k}: {typeof v === "object" ? JSON.stringify(v) : v}
+                      </div>
+                    ))
                   : details}
               </td>
               </tr>

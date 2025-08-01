@@ -24,7 +24,7 @@ interface Props {
   export default function AddItemForm({ brand, types, users, locations,userId }: Props) {
     const [formData, setFormData] = useState<any>(null);
     const [showPreview, setShowPreview] = useState(false);
-  const router = useRouter();
+    const router = useRouter();
     function handlePreview(e: React.FormEvent<HTMLFormElement>) {
       e.preventDefault();
       const data = new FormData(e.currentTarget);
