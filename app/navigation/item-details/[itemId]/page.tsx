@@ -3,8 +3,14 @@ import { fetchBrands, fetchItemById,fetchUsersbyEmail } from "@/app/lib/data";
 import ItemDetailDisplay from "@/app/ui/item-details/item-detail-display";
 import {auth} from "@/auth"
 
-export default async function Page({ params }: { params: { itemId: any } }) {
-  const itemArray = await fetchItemById(params.itemId);
+interface PageProps {
+  params: Promise<{ itemId:   number }>;
+}
+
+
+export default async function Page({ params }: PageProps) {
+  const  {itemId} = await params;
+  const itemArray = await fetchItemById(itemId);
   const item = itemArray[0]
   const brands = await fetchBrands();
 

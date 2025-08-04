@@ -247,10 +247,10 @@ export async function addType(formData: any, userId: any)
 export async function addUser(formData: FormData)
 {
   const rawFormData = {
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
-    email: formData.get("email"),
-    password: formData.get("password").toString(),
+  firstName: formData.get("firstName") as string | null,
+  lastName: formData.get("lastName") as string | null,
+  email: formData.get("email") as string | null,
+  password: formData.get("password") as string | null,
    
   }
 
@@ -258,6 +258,10 @@ export async function addUser(formData: FormData)
     if (existing.length > 0) {
       return 'User already exists';
     }
+
+    if (!rawFormData.password) {
+  throw new Error("Password is required");
+}
 
     const hashedPassword = await bcrypt.hash(rawFormData.password, 10);
     const userInserted = await pool
@@ -564,7 +568,7 @@ for (const typeId of rawFormData.typeIds) {
   // Find changed fields
   const changedFields: string[] = [];
   Object.keys(newValues).forEach((field) => {
-    if (oldValues[field] !== newValues[field]) {
+     if ((oldValues as any)[field] !== (newValues as any)[field]) {
       changedFields.push(field);
     }
   });

@@ -29,7 +29,7 @@ export default function SearchWithFilter({filters }: {filters : any })
   
     function handleSearch(term: string)
     {
-      const params = new URLSearchParams(searchParams)
+      const params = new URLSearchParams(searchParams ?? '')
       if (term)
       {
         params.set('query', term)
@@ -61,7 +61,7 @@ export default function SearchWithFilter({filters }: {filters : any })
           className="block w-full rounded-md border border-gray-300 py-3 px-4 text-base shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
           placeholder="Search items..."
           onChange={(e) => handleSearch(e.target.value)}
-          defaultValue={searchParams.get("query") || ""}
+          defaultValue={searchParams?.get("query") || ""}
         />
         <button
           className="p-2"
@@ -121,7 +121,7 @@ export default function SearchWithFilter({filters }: {filters : any })
          className="bg-blue-600 text-white px-4 py-2 rounded mt-2"
           onClick={() => {
           setShowFilters((prev) => !prev);
-          handleSearch(searchParams.get("query") || "");
+          handleSearch(searchParams?.get("query") || "");
               }}>
             Apply Filters
           </button>

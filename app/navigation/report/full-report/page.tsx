@@ -3,9 +3,14 @@ import Report from "@/app/ui/report/generate-report";
 import { fetchItems,fetchItemById } from "@/app/lib/data";
 
 
+interface PageProps {
+  searchParams?: Promise<{ query?: string }>
+}
 
-export default async function FullReportPage({ searchParams }: { searchParams?: { query?: string } }) {
-    const query = searchParams?.query || "";
+
+export default async function FullReportPage({ searchParams }:PageProps) {
+    const params = searchParams ? await searchParams : {};
+    const query = params.query || "";
     const itemsSummary = await fetchItems({ query });
 
     // Fetch full details for all items in parallel

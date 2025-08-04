@@ -30,11 +30,18 @@ body {
     display: none !important;
   }
 
-  body {
+  html, body {
     background: white !important;
     color: black !important;
     margin: 0.5in;
     font-size: 12pt;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  * {
+    overflow: visible !important;
+    max-height: none !important;
   }
 
   img {
