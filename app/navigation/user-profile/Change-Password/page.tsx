@@ -16,8 +16,6 @@ export default function ChangePasswordForm() {
     // Hide notification after 3 seconds
     setTimeout(() => setShowNotification(false), 3000);
 
-    // If you want to actually submit the form, remove e.preventDefault()
-    // and trigger change_password as originally intended.
   };
 
   return (

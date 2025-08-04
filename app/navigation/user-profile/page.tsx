@@ -2,7 +2,7 @@ import { auth } from '@/auth';
 import {fetchItembyUserID , fetchUsers ,fetchUsersbyEmail,
 } from '@/app/lib/data';
 import Link from 'next/link';
-import AdminButton from '@/app/ui/user-profile/Show-Admin-Buttons';
+import AdminButton from '@/app/ui/User-Profile/Show-Admin-Buttons';
 
 export default async function Page() {
   const session = await auth();
@@ -36,7 +36,7 @@ export default async function Page() {
         <AdminButton userpermission={userpermissions} items={items} users={users} />
 
         {/* User Items List */}
-        {(userpermissions === 'Read' || userpermissions === 'Read-Upload') && (
+        {(userpermissions === 'Read' || userpermissions === 'Read-Upload'|| userpermissions === "Read-Write") && (
           <div>
             <h2 className="text-xl font-semibold text-gray-800 mb-4">
               Your Uploaded Items
