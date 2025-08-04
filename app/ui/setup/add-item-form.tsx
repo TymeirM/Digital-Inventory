@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ItemPreviewForm } from "@/app/ui/setup/preview-button";
 import { addItem } from "@/app/lib/actions";
+import DuplicateError from "@/app/ui/setup/DuplicateError";
 
 interface Props {
   brand: { brand_id: string; name: string };
@@ -24,6 +25,7 @@ interface Props {
 export default function AddItemForm({ brand, types, users, locations, userId }: Props) {
   const [formData, setFormData] = useState<any>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [error, setError] = useState<string | null>(null); // ✅ Add this
   const router = useRouter();
 
   function handlePreview(e: React.FormEvent<HTMLFormElement>) {
@@ -57,11 +59,14 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
         formData={previewFormData}
         onCancel={() => setShowPreview(false)}
         onConfirm={async () => {
-          try {
-            await addItem(formData, userId);
+          const result = await addItem(formData, userId);
+
+          if (result?.error) {
+            setError(result.error);              // ✅ Set the error
+            setShowPreview(false);               // ✅ Go back to form
+          } else {
+            setError(null);
             router.push("/navigation/home");
-          } catch (error) {
-            console.error("Error submitting form:", error);
           }
         }}
       />
@@ -81,8 +86,12 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
         Add Item
       </h1>
 
+      {/* ✅ Show error message here */}
+      <DuplicateError message={error} />
+
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
-        {/* Brand (read-only dropdown) */}
+        {/* Form Fields (no changes needed) */}
+        {/* Brand */}
         <div>
           <label htmlFor="brand" className={labelClass}>Selected Brand</label>
           <select
