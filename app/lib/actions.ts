@@ -424,6 +424,19 @@ export async function change_password(formData: any)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }
 
+export async function Admin_change_password(userId: number, password: string) {
+
+
+  const hashed = await bcrypt.hash(password, 10);
+
+  await pool
+    .request()
+    .input("password_hash", sql.VarChar, hashed)
+    .input("user_id", sql.Int, userId)
+    .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
+}
+
+
 export async function change_perms(userId: number, newPermission: string) {
   try {
     await pool

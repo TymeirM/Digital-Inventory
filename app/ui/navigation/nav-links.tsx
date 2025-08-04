@@ -27,7 +27,8 @@ export default function NavLinks({userpermission}:{userpermission:any}) {
         { name: 'Report', href: '/navigation/report' },
         { name: 'User Profile', href: '/navigation/user-profile' },
       ]
-    : [];
+    : [];  // No links if userpermission is null or unrecognized
+
 
   
 const setupLinks =
