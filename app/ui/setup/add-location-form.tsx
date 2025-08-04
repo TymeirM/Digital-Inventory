@@ -2,53 +2,64 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {addLocation} from '@/app/lib/actions';
-import {PreviewLocationForm}  from './preview-button';
+import { addLocation } from '@/app/lib/actions';
+import { PreviewLocationForm } from './preview-button';
+import DuplicateError from '@/app/ui/setup/DuplicateError';
 
-export default function AddLocationForm({userId}: {userId: any}) {
+export default function AddLocationForm({ userId }: { userId: any }) {
   const [formData, setFormData] = useState<any>(null);
-          const [showPreview, setShowPreview] = useState(false);
-        
-          function handlePreview(e: React.FormEvent<HTMLFormElement>) {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            const form = Object.fromEntries(data.entries());
-            
-            setFormData(form);
-            setShowPreview(true);
-          }
-      
-          if (showPreview && formData) {
-      
-            
-            const previewFormData = {
-              address: formData.address,
-              building: formData.building,
-              department: formData.department,
-              room: formData.building,
-              shelf: formData.shelf,
-              
+  const [showPreview, setShowPreview] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  function handlePreview(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const form = Object.fromEntries(data.entries());
+    setFormData(form);
+    setShowPreview(true);
+  }
+
+  if (showPreview && formData) {
+    const previewFormData = {
+      address: formData.address,
+      building: formData.building,
+      department: formData.department,
+      room: formData.room,
+      shelf: formData.shelf,
+    };
+
+    return (
+      <PreviewLocationForm
+        formData={previewFormData}
+        onCancel={() => setShowPreview(false)}
+        onConfirm={async () => {
+          try {
+            const result = await addLocation(previewFormData, userId);
+
+            if (result?.error) {
+              setErrorMessage(result.error); // e.g. "Location already exists"
+              setShowPreview(false);
+              return;
             }
-            return (
-             
-              <PreviewLocationForm
-                formData={previewFormData}
-                onCancel={() => setShowPreview(false)}
-                onConfirm={async () => {
-                  try {
-                    await addLocation(previewFormData,userId);
-                    // Optionally redirect after successful submission
-                  } catch (error) {
-                    console.error("Error submitting form:", error);
-                  }
-                }}
-              />
-            );
+
+            setErrorMessage('');
+            window.location.href = "/navigation/home";
+          } catch (error) {
+            console.error("Unexpected error:", error);
+            setErrorMessage("Something went wrong. Please try again.");
+            setShowPreview(false);
           }
-   
+        }}
+      />
+    );
+  }
+
   return (
-   <form onSubmit={handlePreview}>
+    <form onSubmit={handlePreview}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
+
+        {/* Error Message */}
+        {errorMessage && <DuplicateError message={errorMessage} />}
 
         {/* Address Field */}
         <div>
@@ -126,7 +137,7 @@ export default function AddLocationForm({userId}: {userId: any}) {
         </div>
       </div>
 
-      {/* Submit + Cancel Buttons */}
+      {/* Buttons */}
       <div className="mt-6 flex justify-end gap-4">
         <Link
           href="/navigation/home"

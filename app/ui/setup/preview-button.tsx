@@ -27,7 +27,7 @@ export function ItemPreviewForm({ formData, onCancel, onConfirm }: PreviewFormPr
       setTimeout(() => {
         setShowSuccess(false);
         onCancel();
-      }, 2500);
+      }, 5500);
     } catch (err) {
       console.error("Submission failed", err);
     }
@@ -85,7 +85,7 @@ export function PreviewLocationForm({ formData, onCancel, onConfirm }: PreviewLo
       setTimeout(() => {
         setShowSuccess(false);
         onCancel();
-      }, 2500);
+      }, 5500);
     } catch (err) {
       console.error("Submission failed", err);
     }
@@ -138,7 +138,7 @@ export function PreviewBrandForm({ formData, onCancel, onConfirm }: PreviewBrand
       setTimeout(() => {
         setShowSuccess(false);
         onCancel();
-      }, 2500);
+      }, 5500);
     } catch (err) {
       console.error("Submission failed", err);
     }
@@ -196,7 +196,7 @@ export function PreviewTypeForm({ formData, onCancel, onConfirm }: PreviewTypeFo
       setTimeout(() => {
         setShowSuccess(false);
         onCancel();
-      }, 2500);
+      }, 5500);
     } catch (err) {
       console.error("Submission failed", err);
     }
@@ -242,7 +242,7 @@ export function BulkPreviewForm({ rows, onCancel, onConfirm }: BulkPreviewFormPr
       setTimeout(() => {
         setShowSuccess(false);
         onCancel();
-      }, 2500);
+      }, 5500);
     } catch (err) {
       console.error("Submission failed", err);
     }

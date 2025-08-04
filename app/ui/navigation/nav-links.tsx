@@ -9,16 +9,26 @@ import {auth} from "@/auth"
 import { fetchUsersbyEmail } from '@/app/lib/data';
 
 
-const links = [
-  
-  { name: 'Home', href: '/navigation/home' },
-  { name: 'Setup', href: '/navigation/setup' }, // dropdown
-  { name: 'Report', href: '/navigation/report' },
-  { name: 'User Profile', href: '/navigation/user-profile' },
-  { name: 'Log', href: '/navigation/log' },
-];
-
 export default function NavLinks({userpermission}:{userpermission:any}) {
+
+  const links =
+  userpermission === "Admin"
+    ? [
+        { name: 'Home', href: '/navigation/home' },
+        { name: 'Setup', href: '/navigation/setup' },
+        { name: 'Report', href: '/navigation/report' },
+        { name: 'User Profile', href: '/navigation/user-profile' },
+        { name: 'Log', href: '/navigation/log' },
+      ]
+    : userpermission === "Read" || userpermission === "Read-Upload" || userpermission === "Read-Write"
+    ? [
+        { name: 'Home', href: '/navigation/home' },
+        { name: 'Setup', href: '/navigation/setup' },
+        { name: 'Report', href: '/navigation/report' },
+        { name: 'User Profile', href: '/navigation/user-profile' },
+      ]
+    : [];  // No links if userpermission is null or unrecognized
+
 
   
 const setupLinks =
