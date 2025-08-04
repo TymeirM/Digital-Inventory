@@ -596,3 +596,43 @@ for (const typeId of rawFormData.typeIds) {
   redirect("/navigation/home");
 }
 
+
+export async function deleteBrandById(brandId: number,brandName: string, userId: any) {
+
+    //fetch current item to log delete values
+    
+  await pool
+    .request()
+    .input("brand_id", sql.Int, brandId)
+    .query("DELETE FROM dbo.brand_type WHERE brand_id = @brand_id");
+
+    
+  await pool  
+    .request()
+    .input("brand_id", sql.Int, brandId)
+    .query("DELETE FROM dbo.brand WHERE brand_id = @brand_id");
+
+   
+
+     // 🔹 Log with human-readable names instead of IDs
+  const logDetails = JSON.stringify({
+    Brand: brandName,
+    
+  });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user performing the action
+    .input("action", sql.VarChar, "DELETE")
+    .input("target_category", sql.VarChar, "Brand")
+    .input("target_id", sql.Int, brandId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
+
+  revalidatePath("/navigation/home");
+  redirect("/navigation/home");
+}
+

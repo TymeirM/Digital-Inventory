@@ -29,6 +29,7 @@ const setupLinks =
         { name: 'add type', href: '/navigation/setup/add-type' },
         { name: 'add bulk', href: '/navigation/setup/add-bulk' },
         { name: 'add location', href: '/navigation/setup/add-location' },
+        { name: 'edit and delete brand', href: '/navigation/setup/edit-delete-brand' },
       ]
     : userpermission === "Read-Upload"
     ? [
