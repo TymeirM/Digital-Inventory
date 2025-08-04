@@ -10,12 +10,10 @@ import bcrypt from 'bcrypt';
 import { fetchUsersbyEmail, fetchItemById, fetchTypebyBrand } from "./data";
  import { auth } from '@/auth';
 
- 
+ // add item functions
 const pool = await getConnection()
 
 export async function addItem(formData: any, userId: number) {
-  
-
   // Parse formData
   const rawFormData = {
     brandId: JSON.parse(formData.brandId)[0],
@@ -28,209 +26,245 @@ export async function addItem(formData: any, userId: number) {
     userId: JSON.parse(formData.userId)[0],
     userName: JSON.parse(formData.userId)[1],
     locationId: JSON.parse(formData.locationId)[0],
-    locationName: JSON.parse(formData.locationId)[1], // could combine address/room if you want
+    locationName: JSON.parse(formData.locationId)[1],
   };
 
-  // Insert the new item and return its ID
   const insertItemQuery = `
-    INSERT INTO dbo.items (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description)
+    INSERT INTO dbo.items 
+    (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description)
     OUTPUT INSERTED.item_id
     VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)
   `;
-  const insertResult = await pool
-    .request()
-    .input("type_id", sql.Int, rawFormData.typeId)
-    .input("brand_id", sql.Int, rawFormData.brandId)
-    .input("serial_number", sql.VarChar, rawFormData.serialNumber)
-    .input("asset_tag", sql.VarChar, rawFormData.assetTag)
-    .input("user_id", sql.Int, rawFormData.userId)
-    .input("location_id", sql.Int, rawFormData.locationId)
-    .input("description", sql.Text, rawFormData.description)
-    .query(insertItemQuery);
 
-  const newItemId = insertResult.recordset[0].item_id;
-
-  // Log with human-readable names instead of IDs
-  const logDetails = JSON.stringify({
-    Brand: rawFormData.brandName,
-    Type: rawFormData.typeName,
-    Serial_number: rawFormData.serialNumber,
-    Asset_tag: rawFormData.assetTag,
-    Assigned_to: rawFormData.userName,
-    Location: rawFormData.locationName,
-    Description: rawFormData.description,
-  });
-
-  await pool
-    .request()
-    .input("user_id", sql.Int, userId) // logged-in user performing the action
-    .input("action", sql.VarChar, "CREATE")
-    .input("target_category", sql.VarChar, "Item")
-    .input("target_id", sql.Int, newItemId)
-    .input("details", sql.NVarChar(sql.MAX), logDetails)
-    .query(`
-      INSERT INTO log (user_id, action, target_category, target_id, details)
-      VALUES (@user_id, @action, @target_category, @target_id, @details)
-    `);
-
-  revalidatePath("/navigation/home");
-  redirect("/navigation/home");
-}
-
-
-export async function addBrandType(formData: any, userId: any)
-{
-    
-    const rawFormData = {
-        brandName: formData.brandName,
-        //list of type ids from type checkbox
-        selectedTypeIds: formData.typeIds
-    }
-    if (!rawFormData.brandName) {
-      return {"error": "Brand name is required."};
-    }
-    if (!rawFormData.selectedTypeIds || rawFormData.selectedTypeIds.length === 0) {
-      return {"error": "At least one type must be selected."};
-    }
-
-    
-    // Insert new brand and get new brand's id
   try {
-  const brandInsert = await pool
-  .request()
-  .input("name", sql.VarChar, rawFormData.brandName)
-  .query("INSERT INTO dbo.brand (name) output inserted.brand_id VALUES (@name)");
+    // Insert the new item
+    const insertResult = await pool
+      .request()
+      .input("type_id", sql.Int, rawFormData.typeId)
+      .input("brand_id", sql.Int, rawFormData.brandId)
+      .input("serial_number", sql.VarChar, rawFormData.serialNumber)
+      .input("asset_tag", sql.VarChar, rawFormData.assetTag)
+      .input("user_id", sql.Int, rawFormData.userId)
+      .input("location_id", sql.Int, rawFormData.locationId)
+      .input("description", sql.Text, rawFormData.description)
+      .query(insertItemQuery);
 
-  //parse the brand id from the sql insert return statement
-  const brandId = brandInsert.recordset[0].brand_id
+    const newItemId = insertResult.recordset[0].item_id;
 
+    // Log the creation with readable values
+    const logDetails = JSON.stringify({
+      Brand: rawFormData.brandName,
+      Type: rawFormData.typeName,
+      Serial_number: rawFormData.serialNumber,
+      Asset_tag: rawFormData.assetTag,
+      Assigned_to: rawFormData.userName,
+      Location: rawFormData.locationName,
+      Description: rawFormData.description,
+    });
 
-  //insert into brand_type table for each selected type_id
-    for (const typeId of rawFormData.selectedTypeIds)
-    {
-        await pool
+    await pool
+      .request()
+      .input("user_id", sql.Int, userId)
+      .input("action", sql.VarChar, "CREATE")
+      .input("target_category", sql.VarChar, "Item")
+      .input("target_id", sql.Int, newItemId)
+      .input("details", sql.NVarChar(sql.MAX), logDetails)
+      .query(`
+        INSERT INTO log (user_id, action, target_category, target_id, details)
+        VALUES (@user_id, @action, @target_category, @target_id, @details)
+      `);
+
+    revalidatePath("/navigation/home");
+    redirect("/navigation/home");
+
+  } catch (err: any) {
+    if (err.message.includes("UNIQUE KEY")) {
+      return { error: "This item already exists." };
+    }
+    return { error: "This item already exists." };
+  }
+}
+// Brand/Type functions
+export async function addBrandType(formData: any, userId: any) {
+  const rawFormData = {
+    brandName: formData.brandName,
+    selectedTypeIds: formData.typeIds,
+  };
+
+  if (!rawFormData.brandName) {
+    return { error: "Brand name is required." };
+  }
+
+  if (!rawFormData.selectedTypeIds || rawFormData.selectedTypeIds.length === 0) {
+    return { error: "At least one type must be selected." };
+  }
+
+  try {
+    // 🔹 Check if brand already exists
+    const existingBrandResult = await pool
+      .request()
+      .input("name", sql.VarChar, rawFormData.brandName)
+      .query("SELECT brand_id FROM dbo.brand WHERE name = @name");
+
+    let brandId: number;
+
+    if (existingBrandResult.recordset.length > 0) {
+      // 🔹 Brand already exists — check for duplicate brand/type
+      brandId = existingBrandResult.recordset[0].brand_id;
+
+      const typeIdList = rawFormData.selectedTypeIds.map((id: number) => parseInt(id)).join(",");
+      const existingCombo = await pool
         .request()
-        .input("brand_id",sql.Int, brandId)
-        .input("type_id",sql.Int, typeId)
-        .query("insert into dbo.brand_type (brand_id, type_id) values(@brand_id,@type_id)")
+        .query(`
+          SELECT type_id FROM dbo.brand_type
+          WHERE brand_id = ${brandId}
+          AND type_id IN (${typeIdList})
+        `);
+
+      if (existingCombo.recordset.length > 0) {
+        return { error: "This brand/type combination already exists." };
+      }
+
+    } else {
+      // 🔹 Brand doesn't exist — insert new brand
+      const brandInsert = await pool
+        .request()
+        .input("name", sql.VarChar, rawFormData.brandName)
+        .query("INSERT INTO dbo.brand (name) OUTPUT inserted.brand_id VALUES (@name)");
+
+      brandId = brandInsert.recordset[0].brand_id;
     }
 
-      // 🔹 Fetch type names for the selected IDs
-      const typeNamesResult = await pool
+    // 🔹 Insert into brand_type table
+    for (const typeId of rawFormData.selectedTypeIds) {
+      await pool
+        .request()
+        .input("brand_id", sql.Int, brandId)
+        .input("type_id", sql.Int, typeId)
+        .query("INSERT INTO dbo.brand_type (brand_id, type_id) VALUES (@brand_id, @type_id)");
+    }
+
+    // 🔹 Fetch type names
+    const typeNamesResult = await pool
       .request()
       .query(`
-        SELECT type_id, name
-        FROM dbo.Type
-        WHERE type_id IN (${rawFormData.selectedTypeIds.join(", ")})
+        SELECT name FROM dbo.Type
+        WHERE type_id IN (${rawFormData.selectedTypeIds.join(",")})
       `);
 
     const typeNames = typeNamesResult.recordset.map((row) => row.name);
 
-    //Log the creation in log table
-  const logDetails = JSON.stringify({
-    Brand: rawFormData.brandName,
-    Types: typeNames
-    
-  });
-
-  await pool
-    .request()
-    .input("user_id", sql.Int, userId) // logged-in user who performed the action
-    .input("action", sql.VarChar, "CREATE")
-    .input("target_category", sql.VarChar, "brand/type")
-    .input("target_id", sql.Int, brandId)
-    .input("details", sql.NVarChar(sql.MAX), logDetails)
-    .query(`
-      INSERT INTO log (user_id, action, target_category, target_id, details)
-      VALUES (@user_id, @action, @target_category, @target_id, @details)
-    `);
-
-
- } catch (err: any) {
-    // Unique constraint error handling (SQL Server)
-    if (err.message.includes("UNIQUE") || err.message.includes("duplicate key")) {
-      return { message: `Brand "${rawFormData.brandName}" already exists.` };
-    }
-
-    console.error("Unexpected error in addBrandType:", err);
-    return { message: 'Something went wrong. Please try again.' };
-  }
-
-  revalidatePath("/navigation/home");
-  redirect("/navigation/home")
-}
-
-export async function addLocation(formData: any, userId: any)
-{
-    const rawFormData = {
-        address: formData.address,
-        building: formData.building,
-        department: formData.department,
-        room: formData.room,
-        shelf: formData.shelf,
-    }
-   
-    // Insert new location
-    const locationInsert = await pool
-        .request()
-        .input("address", sql.VarChar, rawFormData.address)
-        .input("building", sql.VarChar, rawFormData.building)
-        .input("department", sql.VarChar, rawFormData.department)
-        .input("room", sql.VarChar, rawFormData.room)
-        .input("shelf", sql.VarChar, rawFormData.shelf)
-        .query("INSERT INTO dbo.location (address, building, department, room, shelf) output inserted.location_id VALUES (@address, @building, @department, @room, @shelf)");
-
-      const location_id = locationInsert.recordset[0].location_id
-
-        const logDetails = JSON.stringify({
-          Address: formData.address,
-          Building: formData.building,
-          Department: formData.department,
-          Room: formData.room,
-          Shelf: formData.shelf,
-          
-        });
-      
-        await pool
-          .request()
-          .input("user_id", sql.Int, userId) // logged-in user who performed the action
-          .input("action", sql.VarChar, "CREATE")
-          .input("target_category", sql.VarChar, "location")
-          .input("target_id", sql.Int, location_id)
-          .input("details", sql.NVarChar(sql.MAX), logDetails)
-          .query(`
-            INSERT INTO log (user_id, action, target_category, target_id, details)
-            VALUES (@user_id, @action, @target_category, @target_id, @details)
-          `);
-
-    revalidatePath("/navigation/home");
-    redirect("/navigation/home")
-}
-
-export async function addType(formData: any, userId: any)
-{
-    const rawFormData = {
-        typeName: formData.typeName,
-        
-    }
-    
-
-     // Insert new type
-  const typeInsert = await pool
-    .request()
-    .input("name", sql.VarChar, rawFormData.typeName)
-    .query("INSERT INTO dbo.Type (name) output inserted.type_id VALUES (@name)");
-
-    const typeId = typeInsert.recordset[0].type_id
-
+    // Log action
     const logDetails = JSON.stringify({
-      Type: rawFormData.typeName,
-      
+      Brand: rawFormData.brandName,
+      Types: typeNames,
     });
-  
+
     await pool
       .request()
-      .input("user_id", sql.Int, userId) // logged-in user who performed the action
+      .input("user_id", sql.Int, userId)
+      .input("action", sql.VarChar, "CREATE")
+      .input("target_category", sql.VarChar, "brand/type")
+      .input("target_id", sql.Int, brandId)
+      .input("details", sql.NVarChar(sql.MAX), logDetails)
+      .query(`
+        INSERT INTO log (user_id, action, target_category, target_id, details)
+        VALUES (@user_id, @action, @target_category, @target_id, @details)
+      `);
+
+    revalidatePath("/navigation/home");
+    return { success: true };
+
+  } catch (err: any) {
+    console.error("Unexpected error in addBrandType:", err);
+    return { error: "Something went wrong. Please try again." };
+  }
+}
+// Location functions
+export async function addLocation(formData: any, userId: any) {
+  const rawFormData = {
+    address: formData.address,
+    building: formData.building,
+    department: formData.department,
+    room: formData.room,
+    shelf: formData.shelf,
+  };
+
+  try {
+    // Insert new location
+    const locationInsert = await pool
+      .request()
+      .input("address", sql.VarChar, rawFormData.address)
+      .input("building", sql.VarChar, rawFormData.building)
+      .input("department", sql.VarChar, rawFormData.department)
+      .input("room", sql.VarChar, rawFormData.room)
+      .input("shelf", sql.VarChar, rawFormData.shelf)
+      .query(
+        `INSERT INTO dbo.location (address, building, department, room, shelf)
+         OUTPUT inserted.location_id
+         VALUES (@address, @building, @department, @room, @shelf)`
+      );
+
+    const location_id = locationInsert.recordset[0].location_id;
+
+    const logDetails = JSON.stringify({
+      Address: rawFormData.address,
+      Building: rawFormData.building,
+      Department: rawFormData.department,
+      Room: rawFormData.room,
+      Shelf: rawFormData.shelf,
+    });
+
+    await pool
+      .request()
+      .input("user_id", sql.Int, userId)
+      .input("action", sql.VarChar, "CREATE")
+      .input("target_category", sql.VarChar, "location")
+      .input("target_id", sql.Int, location_id)
+      .input("details", sql.NVarChar(sql.MAX), logDetails)
+      .query(
+        `INSERT INTO log (user_id, action, target_category, target_id, details)
+         VALUES (@user_id, @action, @target_category, @target_id, @details)`
+      );
+
+    revalidatePath("/navigation/home");
+    redirect("/navigation/home");
+  } catch (err: any) {
+    if (err.message.includes("UNIQUE") || err.message.includes("duplicate key")) {
+      return { error: "Location already exists." };
+    }
+
+    console.error("Unexpected error in addLocation:", err);
+    return { error: "Location already exists." };
+  }
+}
+
+export async function addType(formData: any, userId: number) {
+  const rawFormData = {
+    typeName: formData.typeName,
+  };
+
+  if (!rawFormData.typeName) {
+    return { error: "Type name is required." };
+  }
+
+  try {
+    // Attempt insert
+    const typeInsert = await pool
+      .request()
+      .input("name", sql.VarChar, rawFormData.typeName)
+      .query("INSERT INTO dbo.Type (name) output inserted.type_id VALUES (@name)");
+
+    const typeId = typeInsert.recordset[0].type_id;
+
+    // Log action
+    const logDetails = JSON.stringify({
+      Type: rawFormData.typeName,
+    });
+
+    await pool
+      .request()
+      .input("user_id", sql.Int, userId)
       .input("action", sql.VarChar, "CREATE")
       .input("target_category", sql.VarChar, "type")
       .input("target_id", sql.Int, typeId)
@@ -240,8 +274,19 @@ export async function addType(formData: any, userId: any)
         VALUES (@user_id, @action, @target_category, @target_id, @details)
       `);
 
+    // Redirect only after successful insert
     revalidatePath("/navigation/home");
-    redirect("/navigation/home")
+    redirect("/navigation/home");
+
+  } catch (err: any) {
+    // Check for SQL Server unique constraint violation
+    if (err.message.includes("UNIQUE") || err.message.includes("duplicate key")) {
+      return { error: "Type already exists." };
+    }
+
+    console.error("Unexpected error in addType:", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
 
 export async function addUser(formData: FormData)
