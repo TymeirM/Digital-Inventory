@@ -71,8 +71,11 @@ export default function AdminButton({ userpermission, items, users }: { userperm
             id={`permissions-${user.user_id}`}
             value={user.permissions}
             onChange={(e) => change_perms(user.user_id, e.target.value)}
+            defaultValue={user.permissions}
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
           >
+            
+            <option value="Null">Null</option>
             <option value="Read">Read</option>
             <option value="Read-Upload">Read-Upload</option>
             <option value="Read-Write">Read-Write</option>
