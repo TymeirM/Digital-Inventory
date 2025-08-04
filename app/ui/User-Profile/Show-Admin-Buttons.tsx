@@ -11,7 +11,7 @@ export default function AdminButton({ userpermission, items, users }: { userperm
   const [showUsers, setshowUsers] = useState(false); 
   const router = useRouter();
 
-  const showButton = userpermission === 'Admin' || userpermission === 'Read-Write';
+  const showButton = userpermission === 'Admin';
 
   return (
     <div>

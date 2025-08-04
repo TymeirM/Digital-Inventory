@@ -36,7 +36,7 @@ export default async function Page() {
         <AdminButton userpermission={userpermissions} items={items} users={users} />
 
         {/* User Items List */}
-        {(userpermissions === 'Read' || userpermissions === 'Read-Upload') && (
+        {(userpermissions === 'Read' || userpermissions === 'Read-Upload'|| userpermissions === "Read-Write") && (
           <div>
             <h2 className="text-xl font-semibold text-gray-800 mb-4">
               Your Uploaded Items
