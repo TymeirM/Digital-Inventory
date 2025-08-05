@@ -274,7 +274,7 @@ export async function fetchItembyUserID(user_id: number)
       inner join users on items.user_id = users.user_id 
       where 
       items.user_id  = @user_id`)
-    console.log("Item fetched: ", result.recordset);
+  
     return result.recordset;
     
   } catch (err) {

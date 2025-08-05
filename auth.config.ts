@@ -53,17 +53,7 @@ export const authConfig: NextAuthConfig = {
         }
         return true;
       }
-
-      // 2️⃣ Logged in but NO permissions → redirect to verify
-      if (!permissions || permissions === "NULL") {
-     
-        // Avoid infinite redirect loop if already on /verify
-        if (!nextUrl.pathname.startsWith("/verify")) {
-          return Response.redirect(new URL("/verify", nextUrl));
-        }
-        return true;
-      }
-
+      
 
       // 3️⃣ Logged in and has permissions → allow access
       return true;
