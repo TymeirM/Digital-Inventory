@@ -2,11 +2,15 @@
 import { signOut } from '@/auth';
 import { auth } from '@/auth';
 import {redirect} from "next/navigation";
+import {fetchUsersbyEmail} from '@/app/lib/data'
+
 export default async function VerifyPage() 
 
 {
     const session = await auth();
-    const userpermission = session?.user?.permissions
+    const user = await fetchUsersbyEmail(session?.user?.email)
+    const userpermission = user[0].permissions
+    
     if(userpermission && userpermission != "NULL")
         redirect("/navigation/home");
 
