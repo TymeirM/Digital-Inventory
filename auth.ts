@@ -30,7 +30,7 @@ export const { auth, signIn, signOut } = NextAuth({
           user_id: user.user_id,
           name: user.name,
           email: user.email,
-          permissions: user.permissions, 
+          permissions: user.permissions ?? null, 
         };
     
         console.log('Invalid credentials');

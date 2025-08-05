@@ -126,7 +126,8 @@ export async function addBrandType(formData: any, userId: any) {
       // 🔹 Brand already exists — check for duplicate brand/type
       brandId = existingBrandResult.recordset[0].brand_id;
 
-      const typeIdList = rawFormData.selectedTypeIds.map((id: number) => parseInt(id)).join(",");
+      const typeIdList = rawFormData.selectedTypeIds.map((id: string) => parseInt(id))
+  .join(",");
       const existingCombo = await pool
         .request()
         .query(`
