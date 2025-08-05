@@ -34,7 +34,6 @@ export const authConfig: NextAuthConfig = {
       const isLoggedIn = !!user;
       const permissions = user?.permissions ?? null;
 
-      console.log(permissions)
 
 
       // Public pages allowed without login
