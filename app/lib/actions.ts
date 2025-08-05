@@ -74,9 +74,7 @@ export async function addItem(formData: any, userId: number) {
         VALUES (@user_id, @action, @target_category, @target_id, @details)
       `);
 
-    revalidatePath("/navigation/home");
-    redirect("/navigation/home");
-
+    
   } catch (err: any) {
     if (err.message.includes("UNIQUE KEY")) {
       return { error: "This item already exists." };
@@ -172,7 +170,7 @@ export async function addBrandType(formData: any, userId: any) {
         VALUES (@user_id, @action, @target_category, @target_id, @details)
       `);
 
-    revalidatePath("/navigation/home");
+  
     return { success: true };
 
   } catch (err: any) {
@@ -227,8 +225,7 @@ export async function addLocation(formData: any, userId: any) {
          VALUES (@user_id, @action, @target_category, @target_id, @details)`
       );
 
-    revalidatePath("/navigation/home");
-    redirect("/navigation/home");
+   
   } catch (err: any) {
     if (err.message.includes("UNIQUE") || err.message.includes("duplicate key")) {
       return { error: "Location already exists." };
@@ -274,9 +271,8 @@ export async function addType(formData: any, userId: number) {
         VALUES (@user_id, @action, @target_category, @target_id, @details)
       `);
 
-    // Redirect only after successful insert
-    revalidatePath("/navigation/home");
-    redirect("/navigation/home");
+ 
+    
 
   } catch (err: any) {
     // Check for SQL Server unique constraint violation
@@ -287,6 +283,8 @@ export async function addType(formData: any, userId: number) {
     console.error("Unexpected error in addType:", err);
     return { error: "Something went wrong. Please try again." };
   }
+
+  
 }
 
 export async function addUser(formData: FormData)
