@@ -7,7 +7,7 @@ import { getConnection } from "./db";
 import { signIn } from '../../auth';
 import { AuthError } from 'next-auth';
 import bcrypt from 'bcrypt';
-import { fetchUsersbyEmail, fetchItemById, fetchTypebyBrand } from "./data";
+import { fetchUsersbyEmail, fetchItemById, fetchTypebyBrand, fetchUsersbyId } from "./data";
  import { auth } from '@/auth';
 
  // add item functions
@@ -483,9 +483,10 @@ export async function change_password(formData: any)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }
 
-export async function Admin_change_password(userId: number, password: string) {
+export async function Admin_change_password(userId: any, password: string) {
 
 
+  const user =  await fetchUsersbyId(userId)
   const hashed = await bcrypt.hash(password, 10);
 
   await pool
@@ -493,16 +494,48 @@ export async function Admin_change_password(userId: number, password: string) {
     .input("password_hash", sql.VarChar, hashed)
     .input("user_id", sql.Int, userId)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
+
+    const logDetails = JSON.stringify({
+      Name: `${user[0].firstName} ${user[0].lastName} changed password`
+    });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("action", sql.VarChar, "EDIT")
+    .input("target_category", sql.VarChar, "user")
+    .input("target_id", sql.Int, userId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
 }
 
 
-export async function change_perms(userId: number, newPermission: string) {
+export async function change_perms(userId: number,user:any, newPermission: string) {
   try {
     await pool
       .request()
       .input("permissions", sql.VarChar, newPermission)
       .input("user_id", sql.Int, userId)
       .query("UPDATE dbo.users SET permissions = @permissions WHERE user_id = @user_id");
+
+      const logDetails = JSON.stringify({
+      Name: `${user.first_name} ${user.last_name} changed permissions to ${newPermission}`
+    });
+
+  await pool
+    .request()
+    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("action", sql.VarChar, "EDIT")
+    .input("target_category", sql.VarChar, "user")
+    .input("target_id", sql.Int, userId)
+    .input("details", sql.NVarChar(sql.MAX), logDetails)
+    .query(`
+      INSERT INTO log (user_id, action, target_category, target_id, details)
+      VALUES (@user_id, @action, @target_category, @target_id, @details)
+    `);
   } catch (error) {
     console.error("Error updating permissions:", error);
     throw error;

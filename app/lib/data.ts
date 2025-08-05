@@ -29,7 +29,7 @@ export async function fetchBrands() {
 export async function fetchUsers() {
  try {
     const pool = await getConnection();
-    const result = await pool.request().query(`select * from users`)
+    const result = await pool.request().query(`select * from users ORDER BY user_id DESC`)
 
     return result.recordset;
   } catch (err) {
@@ -44,12 +44,27 @@ export async function fetchUsersbyEmail(email: any) {
      const result = await pool.request()
      .input("email",sql.VarChar,email)
      .query(`select * from users
-            where email = @email`)
+            where email = @email `)
  
      return result.recordset;
    } catch (err) {
      console.error('Error fetching users from DB', err);
      throw new Error('Failed to fetch users by email from database')
+   }
+ }
+ 
+ export async function fetchUsersbyId(userId: any) {
+  try {
+     const pool = await getConnection();
+     const result = await pool.request()
+     .input("user_id",sql.VarChar,userId)
+     .query(`select * from users
+            where user_id = @user_id`)
+ 
+     return result.recordset;
+   } catch (err) {
+     console.error('Error fetching users from DB', err);
+     throw new Error('Failed to fetch users by user_id from database')
    }
  }
 
