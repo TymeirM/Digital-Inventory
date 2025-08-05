@@ -32,25 +32,7 @@ export async function addItem(formData: any, userId: number) {
 
   try {
     //  Check for existing serial number
-    const serialCheck = await pool
-      .request()
-      .input("serial_number", sql.VarChar, rawFormData.serialNumber)
-      .query(`SELECT 1 FROM dbo.items WHERE serial_number = @serial_number`);
-
-    if (serialCheck.recordset.length > 0) {
-      return { error: "This item already exists." };
-    }
-
-    // Check for existing asset tag
-    const assetTagCheck = await pool
-      .request()
-      .input("asset_tag", sql.VarChar, rawFormData.assetTag)
-      .query(`SELECT 1 FROM dbo.items WHERE asset_tag = @asset_tag`);
-
-    if (assetTagCheck.recordset.length > 0) {
-      return { error: "This item already exists." };
-    }
-
+    
     //  Insert the new item
     const insertResult = await pool
       .request()
@@ -497,7 +479,7 @@ export async function Admin_change_password(userId: any, password: string) {
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 
     const logDetails = JSON.stringify({
-      Name: `${user[0].firstName} ${user[0].lastName} changed password`
+      Name: `${user[0].first_name} ${user[0].last_name} changed password`
     });
 
   await pool
