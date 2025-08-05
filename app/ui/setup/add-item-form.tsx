@@ -25,11 +25,13 @@ interface Props {
 export default function AddItemForm({ brand, types, users, locations, userId }: Props) {
   const [formData, setFormData] = useState<any>(null);
   const [showPreview, setShowPreview] = useState(false);
-  const [error, setError] = useState<string | null>(null); // ✅ Add this
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   function handlePreview(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
+
     const data = new FormData(e.currentTarget);
     const form = Object.fromEntries(data.entries());
     const assetTag = form.assetTag?.toString().trim();
@@ -59,16 +61,15 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
         formData={previewFormData}
         onCancel={() => setShowPreview(false)}
         onConfirm={async () => {
-          const result = await addItem(formData, userId);
+  try {
+    await addItem(formData, userId);
+    window.location.href = "/navigation/home"; // Always go home
+  } catch (error) {
+    console.error("Insert failed silently:", error);
+    // No UI error set
+  }
+}}
 
-          if (result?.error) {
-            setError(result.error);              // ✅ Set the error
-            setShowPreview(false);               // ✅ Go back to form
-          } else {
-            setError(null);
-            router.push("/navigation/home");
-          }
-        }}
       />
     );
   }
@@ -86,12 +87,9 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
         Add Item
       </h1>
 
-      {/* ✅ Show error message here */}
       <DuplicateError message={error} />
 
       <div className="rounded-md bg-gray-50 p-4 md:p-6 space-y-6">
-        {/* Form Fields (no changes needed) */}
-        {/* Brand */}
         <div>
           <label htmlFor="brand" className={labelClass}>Selected Brand</label>
           <select
@@ -106,7 +104,6 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
           </select>
         </div>
 
-        {/* Type */}
         <div>
           <label htmlFor="type" className={labelClass}>Select Type</label>
           <select id="type" name="typeId" defaultValue="" className={inputClass} required>
@@ -119,25 +116,21 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
           </select>
         </div>
 
-        {/* Serial Number */}
         <div>
           <label htmlFor="serialNumber" className={labelClass}>Enter Serial Number</label>
           <input type="text" id="serialNumber" name="serialNumber" placeholder="Enter Serial Number" className={inputClass} />
         </div>
 
-        {/* Asset Tag */}
         <div>
           <label htmlFor="assetTag" className={labelClass}>Enter Asset Tag</label>
           <input type="text" id="assetTag" name="assetTag" placeholder="Enter Asset Tag" className={inputClass} />
         </div>
 
-        {/* Description */}
         <div>
           <label htmlFor="description" className={labelClass}>Enter Item Description</label>
           <input type="text" id="description" name="description" placeholder="Enter Description" className={inputClass} />
         </div>
 
-        {/* User */}
         <div>
           <label htmlFor="user" className={labelClass}>Select User</label>
           <select id="user" name="userId" defaultValue="" className={inputClass} required>
@@ -150,7 +143,6 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
           </select>
         </div>
 
-        {/* Location */}
         <div>
           <label htmlFor="location" className={labelClass}>Select Location</label>
           <select id="location" name="locationId" defaultValue="" className={inputClass} required>
@@ -167,7 +159,6 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
         </div>
       </div>
 
-      {/* Buttons */}
       <div className="mt-6 flex justify-end gap-4">
         <Link
           href="/navigation/home"
@@ -185,3 +176,5 @@ export default function AddItemForm({ brand, types, users, locations, userId }: 
     </form>
   );
 }
+
+

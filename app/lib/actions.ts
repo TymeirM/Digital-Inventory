@@ -14,7 +14,8 @@ import { fetchUsersbyEmail, fetchItemById, fetchTypebyBrand } from "./data";
 const pool = await getConnection()
 
 export async function addItem(formData: any, userId: number) {
-  // Parse formData
+
+
   const rawFormData = {
     brandId: JSON.parse(formData.brandId)[0],
     brandName: JSON.parse(formData.brandId)[1],
@@ -29,15 +30,28 @@ export async function addItem(formData: any, userId: number) {
     locationName: JSON.parse(formData.locationId)[1],
   };
 
-  const insertItemQuery = `
-    INSERT INTO dbo.items 
-    (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description)
-    OUTPUT INSERTED.item_id
-    VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)
-  `;
-
   try {
-    // Insert the new item
+    //  Check for existing serial number
+    const serialCheck = await pool
+      .request()
+      .input("serial_number", sql.VarChar, rawFormData.serialNumber)
+      .query(`SELECT 1 FROM dbo.items WHERE serial_number = @serial_number`);
+
+    if (serialCheck.recordset.length > 0) {
+      return { error: "This item already exists." };
+    }
+
+    // Check for existing asset tag
+    const assetTagCheck = await pool
+      .request()
+      .input("asset_tag", sql.VarChar, rawFormData.assetTag)
+      .query(`SELECT 1 FROM dbo.items WHERE asset_tag = @asset_tag`);
+
+    if (assetTagCheck.recordset.length > 0) {
+      return { error: "This item already exists." };
+    }
+
+    //  Insert the new item
     const insertResult = await pool
       .request()
       .input("type_id", sql.Int, rawFormData.typeId)
@@ -47,11 +61,15 @@ export async function addItem(formData: any, userId: number) {
       .input("user_id", sql.Int, rawFormData.userId)
       .input("location_id", sql.Int, rawFormData.locationId)
       .input("description", sql.Text, rawFormData.description)
-      .query(insertItemQuery);
+      .query(`
+        INSERT INTO dbo.items 
+        (type_id, brand_id, serial_number, asset_tag, user_id, location_id, description)
+        OUTPUT INSERTED.item_id
+        VALUES (@type_id, @brand_id, @serial_number, @asset_tag, @user_id, @location_id, @description)
+      `);
 
     const newItemId = insertResult.recordset[0].item_id;
 
-    // Log the creation with readable values
     const logDetails = JSON.stringify({
       Brand: rawFormData.brandName,
       Type: rawFormData.typeName,
@@ -74,14 +92,12 @@ export async function addItem(formData: any, userId: number) {
         VALUES (@user_id, @action, @target_category, @target_id, @details)
       `);
 
-    
   } catch (err: any) {
-    if (err.message.includes("UNIQUE KEY")) {
-      return { error: "This item already exists." };
-    }
-    return { error: "This item already exists." };
+    console.error("Unexpected error inserting item:", err);
+    return { error: "Unexpected error. Please try again." };
   }
 }
+
 // Brand/Type functions
 export async function addBrandType(formData: any, userId: any) {
   const rawFormData = {
