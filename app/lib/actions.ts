@@ -466,7 +466,7 @@ export async function change_password(formData: any)
     .query("UPDATE dbo.users SET password_hash = @password_hash WHERE user_id = @user_id");
 }
 
-export async function Admin_change_password(userId: any, password: string) {
+export async function Admin_change_password(currentUserId: any, userId: any, password: string) {
 
 
   const user =  await fetchUsersbyId(userId)
@@ -484,7 +484,7 @@ export async function Admin_change_password(userId: any, password: string) {
 
   await pool
     .request()
-    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("user_id", sql.Int, currentUserId) // logged-in user who performed the action
     .input("action", sql.VarChar, "EDIT")
     .input("target_category", sql.VarChar, "user")
     .input("target_id", sql.Int, userId)

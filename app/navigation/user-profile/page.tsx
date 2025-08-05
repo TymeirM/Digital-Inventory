@@ -33,7 +33,7 @@ export default async function Page() {
         </div>
 
         {/* Admin Controls */}
-        <AdminButton userpermission={userpermissions} items={items} users={users} />
+        <AdminButton userpermission={userpermissions} items={items} users={users} currentUserId={userId} />
 
         {/* User Items List */}
         {(userpermissions === 'Read' || userpermissions === 'Read-Upload'|| userpermissions === "Read-Write") && (

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Admin_change_password, change_perms } from '@/app/lib/actions';
 
-export default function AdminButton({ userpermission, items, users }: { userpermission: any, items: any[], users: any[] }) {
+export default function AdminButton({ userpermission, items, users, currentUserId }: { userpermission: any, items: any[], users: any[], currentUserId: any }) {
   const [showItems, setShowItems] = useState(false);
   const [showUsers, setShowUsers] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
@@ -109,7 +109,7 @@ export default function AdminButton({ userpermission, items, users }: { userperm
               const userId = formData.get('user') as string;
               const password = formData.get('password') as string;
 
-              await Admin_change_password(userId, password);
+              await Admin_change_password(currentUserId,userId, password);
               e.currentTarget.reset();
             }}
           >
