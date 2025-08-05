@@ -14,8 +14,6 @@ export const { auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         // Connect to MSSQL
 
-        // Query user by email
-        //const result = await db.query`SELECT * FROM Users WHERE email = ${credentials.email}`;
         const userArray = await fetchUsersbyEmail(credentials.email)
         const user = userArray[0]
 
@@ -28,7 +26,12 @@ export const { auth, signIn, signOut } = NextAuth({
     const passwordMatch = await bcrypt.compare(credentials.password, user.password_hash);
        
         
-        if (passwordMatch) return user
+        if (passwordMatch)  return {
+          user_id: user.user_id,
+          name: user.name,
+          email: user.email,
+          permissions: user.permissions, 
+        };
     
         console.log('Invalid credentials');
         return null;

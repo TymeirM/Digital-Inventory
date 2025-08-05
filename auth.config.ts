@@ -1,33 +1,75 @@
 import type { NextAuthConfig } from 'next-auth';
-import { fetchUsersbyEmail } from './app/lib/data';
 
-// Export the authentication configuration object
-
-export const authConfig = {
-  // Custom sign-in page route
+export const authConfig: NextAuthConfig = {
   pages: {
     signIn: '/login',
-    //signUp: '/signup',
   },
-  // Callback functions for authentication events
-  callbacks: {
-    // Authorization logic for protected routes
-    authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user; // Check if user is authenticated
-      const isOnHome = nextUrl.pathname.startsWith('/navigation/home'); // Check if user is on home route
 
-      // If user is on home, only allow access if logged in
-      if (isOnHome) {
-        if (isLoggedIn) return true;
-        return false; // Redirect unauthenticated users to login page
-      } 
-      // If user is logged in and not on home, redirect to home
-      /*else if (isLoggedIn) {
-        return Response.redirect(new URL('/navigation/home', nextUrl));
-      }*/
-      // Allow access to all other routes
+  callbacks: {
+    /**
+     * 🔹 Add permissions to the JWT when the user first signs in
+     */
+    async jwt({ token, user }) {
+      if (user) {
+        token.permissions = (user as any).permissions ?? null;
+      }
+      return token;
+    },
+
+    /**
+     * 🔹 Copy permissions from JWT to session
+     */
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.permissions = token.permissions as string | null;
+      }
+      return session;
+    },
+
+    /**
+     * 🔹 Authorization for protected routes
+     */
+    authorized({ auth, request: { nextUrl } }) {
+      const user = auth?.user;
+      const isLoggedIn = !!user;
+      const permissions = user?.permissions ?? null;
+
+      console.log(permissions)
+
+
+      // Public pages allowed without login
+     const publicPaths = ["/login", "/signup"];
+    const pathname = nextUrl.pathname.replace(/\/$/, "") || "/"; // normalize
+
+    // Public path if it's the root OR matches a known public path
+    const isPublicPath =
+      pathname === "/" || publicPaths.some((path) => pathname.startsWith(path));
+      
+      // 1️⃣ Not logged in → redirect to login if not on public path
+      if ((!isLoggedIn )) 
+        {
+        if (!isPublicPath) {
+
+          return Response.redirect(new URL("/login", nextUrl));
+        }
+        return true;
+      }
+
+      // 2️⃣ Logged in but NO permissions → redirect to verify
+      if (!permissions || permissions === "NULL") {
+     
+        // Avoid infinite redirect loop if already on /verify
+        if (!nextUrl.pathname.startsWith("/verify")) {
+          return Response.redirect(new URL("/verify", nextUrl));
+        }
+        return true;
+      }
+
+
+      // 3️⃣ Logged in and has permissions → allow access
       return true;
     },
   },
-  providers: [], // Authentication providers (empty for now, add providers here)
-} satisfies NextAuthConfig;
+
+  providers: [], // Add your providers (Credentials, etc.)
+};

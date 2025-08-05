@@ -86,7 +86,7 @@ export default function AdminButton({ userpermission, items, users }: { userperm
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
           >
             
-            <option value="Null">Null</option>
+            <option value="NULL">Null</option>
             <option value="Read">Read</option>
             <option value="Read-Upload">Read-Upload</option>
             <option value="Read-Write">Read-Write</option>
