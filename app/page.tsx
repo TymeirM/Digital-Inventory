@@ -46,7 +46,7 @@ export default function Page() {
         <p>
           The PHA Digital Inventory helps manage and track items efficiently. For more information, read our documentation:
           <Link
-            href="/documentation"
+            href="https://1drv.ms/w/c/1d562f23afb936fd/Eblz_BRH_fhIkuPoeSHsnusBRdsz5kPsfwmHHMI1Nk2Stw?e=lYsbjM"
             className="text-blue-400 hover:underline ml-1"
           >
             Click Here
