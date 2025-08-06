@@ -83,7 +83,7 @@ const setupLinks =
     <div className="print-hidden flex items-center bg-gray-50 p-2 relative z-10">
       {/* Logo */}
       <Link href="/navigation/home" className="mr-4">
-        <Image src="/pha-icon.png" width={50} height={50} alt="icon" />
+        <Image src="" width={50} height={50} alt="icon" />
       </Link>
 
       {/* Nav Links */}

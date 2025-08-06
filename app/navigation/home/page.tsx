@@ -60,15 +60,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </form>
 
       {/* Logo / Home link */}
-      <Link href="/navigation/home" className="mb-4">
-        <Image
-          src="/pha-home-icon.png"
-          width={180}
-          height={180}
-          alt="PHA Home Icon"
-          className="mx-auto"
-        />
-      </Link>
+      
 
       {/* Search Bar */}
       <div className="w-full max-w-md">
