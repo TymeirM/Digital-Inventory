@@ -496,7 +496,7 @@ export async function Admin_change_password(currentUserId: any, userId: any, pas
 }
 
 
-export async function change_perms(userId: number,user:any, newPermission: string) {
+export async function change_perms(currentUserId: any, userId: number,user:any, newPermission: string) {
   try {
     await pool
       .request()
@@ -510,7 +510,7 @@ export async function change_perms(userId: number,user:any, newPermission: strin
 
   await pool
     .request()
-    .input("user_id", sql.Int, userId) // logged-in user who performed the action
+    .input("user_id", sql.Int, currentUserId) // logged-in user who performed the action
     .input("action", sql.VarChar, "EDIT")
     .input("target_category", sql.VarChar, "user")
     .input("target_id", sql.Int, userId)
